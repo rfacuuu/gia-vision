@@ -842,16 +842,23 @@ function randomize(){
       it.font = keys[Math.floor(Math.random()*keys.length)];
       it.paper = PAPERS[Math.floor(Math.random()*PAPERS.length)];
       it.ink = autoInk(it.paper);
-      it.size = clamp(cellH*(f.h/f.w)*0.21*(0.8 + Math.random()*0.5), 0.012, 0.09);
+      it.size = clamp(cellH*(f.h/f.w)*0.20*(0.8 + Math.random()*0.5), 0.012, 0.09);
       let g = textGeom(it);
-      const maxW = cellW*f.w*1.2;
+      const maxW = cellW*f.w*0.95;
       if(g.w > maxW) it.size = clamp(it.size*(maxW/g.w), 0.01, 0.09);
     }
     const g2 = geom(it);
-    let hw = (g2.w/f.w)/2, hh = (g2.h/f.h)/2;
-    if(hw > 0.46){ const k = 0.46/hw; hw *= k; hh *= k; if(it.type === "image"){ it.w *= k; it.h *= k; } else { it.size *= k; } }
-    const x = (c+0.5)*cellW + (Math.random()*2-1)*cellW*0.16*doc.chaos;
-    const y = (r+0.5)*cellH + (Math.random()*2-1)*cellH*0.16*doc.chaos;
+    const th = Math.abs(it.rot)*Math.PI/180;
+    const cs = Math.cos(th), sn = Math.sin(th);
+    let hw = ((g2.w*cs + g2.h*sn)/f.w)/2;
+    let hh = ((g2.w*sn + g2.h*cs)/f.h)/2;
+    if(hw > 0.47 || hh > 0.47){
+      const k = 0.47/Math.max(hw,hh);
+      hw *= k; hh *= k;
+      if(it.type === "image"){ it.w *= k; it.h *= k; } else { it.size *= k; }
+    }
+    const x = (c+0.5)*cellW + (Math.random()*2-1)*cellW*0.14*doc.chaos;
+    const y = (r+0.5)*cellH + (Math.random()*2-1)*cellH*0.14*doc.chaos;
     it.x = clamp(x, hw+0.012, 1-hw-0.012);
     it.y = clamp(y, hh+0.012, 1-hh-0.012);
   });
