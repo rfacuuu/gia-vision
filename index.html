@@ -693,7 +693,7 @@ function startDrag(e, it, mode){
   const onUp = () => {
     document.removeEventListener("pointermove", onMove);
     document.removeEventListener("pointerup", onUp);
-    if(pushed){ save(); if(selId) renderPanel(); }
+    if(pushed){ clampAll(); save(); render(); }
   };
   document.addEventListener("pointermove", onMove);
   document.addEventListener("pointerup", onUp);
@@ -789,8 +789,8 @@ panel.addEventListener("click", e => {
   const it = sel();
   if(d.frame && it){ it.frame = d.frame; render(); save(); return; }
   if(d.tape && it){ it.tape = d.tape === "1"; render(); save(); return; }
-  if(d.font && it){ it.font = d.font; it.ink = autoInk(it.paper); render(); save(); return; }
-  if(d.paper && it){ it.paper = d.paper; it.ink = autoInk(it.paper); render(); save(); return; }
+  if(d.font && it){ it.font = d.font; it.ink = autoInk(it.paper); clampAll(); render(); save(); return; }
+  if(d.paper && it){ it.paper = d.paper; it.ink = autoInk(d.paper); clampAll(); render(); save(); return; }
   if(d.act){
     if(d.act === "deselect"){ selId = null; cropId = null; render(); return; }
     if(d.act === "fit"){ if(it && it.type==="image"){ it.zoom = 1; it.ox = 0; it.oy = 0; render(); save(); } return; }
@@ -810,7 +810,16 @@ function autoInk(hex){
 
 /* ============ acciones ============ */
 function clampAll(){
-  doc.items.forEach(it => { it.x = clamp(it.x, 0.03, 0.97); it.y = clamp(it.y, 0.03, 0.97); });
+  const f = fmt();
+  doc.items.forEach(it => {
+    const g = geom(it);
+    const th = Math.abs(it.rot)*Math.PI/180, cs = Math.cos(th), sn = Math.sin(th);
+    const hw = ((g.w*cs + g.h*sn)/f.w)/2;
+    const hh = ((g.w*sn + g.h*cs)/f.h)/2;
+    if(hw > 0.5 || hh > 0.5) return;
+    it.x = clamp(it.x, hw+0.008, 1-hw-0.008);
+    it.y = clamp(it.y, hh+0.008, 1-hh-0.008);
+  });
 }
 
 function randomize(){
@@ -1275,6 +1284,7 @@ if(window.ResizeObserver) new ResizeObserver(() => renderBoard()).observe(stage)
 
 /* ============ demo ============ */
 async function demo(){
+  await ensureFonts();
   const seeds = ["gia01","gia02","gia03","gia04","gia05","gia06","gia07"];
   for(const s of seeds){
     const u = "https://picsum.photos/seed/" + s + "/900/1200";
@@ -1289,7 +1299,7 @@ async function demo(){
 load();
 render();
 if(/[?&]demo/.test(location.search) && !doc.items.length) demo();
-if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderBoard());
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { clampAll(); render(); });
 window.__gia = { renderCanvas, buildPDF, doc: () => doc, randomize, render, exportPDF };
 
 })();
