@@ -81,6 +81,7 @@ input,textarea,select{font:inherit;color:inherit}
 #empty{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:14px;color:#9A948A;font-size:17px;pointer-events:none;z-index:2;text-align:center;padding:0 40px;line-height:1.5;
+  transform:scale(var(--inv,1));transform-origin:center center;
 }
 #empty .k{font-size:17px;letter-spacing:-.005em}
 #empty .sub{font-size:14px;color:#B5AFA4}
@@ -303,8 +304,8 @@ body.dark .p-toggle{color:#CFC9BF}
 /* ---------- hoja: puntos ---------- */
 #board.dots::before{
   content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background-image:radial-gradient(rgba(26,25,23,.55) 1px, transparent 1.2px);
-  background-size:26px 26px;background-position:0 0;opacity:.12;
+  background-image:radial-gradient(rgba(26,25,23,.55) 1.1px, transparent 1.3px);
+  background-size:26px 26px;background-position:0 0;opacity:.17;
 }
 #board.pizarra.dots::before{opacity:.16;background-image:radial-gradient(rgba(60,45,30,.6) 1px, transparent 1.2px)}
 
@@ -500,14 +501,14 @@ function getImage(src){
 }
 
 /* borde recortado: puntos normalizados 0..1 */
-function cutPoints(seed, amp){
+function cutPoints(seed, amp, per){
   const r = mulberry32(seed);
   const a = amp == null ? 0.009 : amp;
-  const per = 7, pts = [];
-  for(let i=0;i<=per;i++) pts.push([i/per, r()*a]);
-  for(let i=1;i<=per;i++) pts.push([1 - r()*a, i/per]);
-  for(let i=per-1;i>=0;i--) pts.push([i/per, 1 - r()*a]);
-  for(let i=per-1;i>=1;i--) pts.push([r()*a, i/per]);
+  const p = per || 7, pts = [];
+  for(let i=0;i<=p;i++) pts.push([i/p, r()*a]);
+  for(let i=1;i<=p;i++) pts.push([1 - r()*a, i/p]);
+  for(let i=p-1;i>=0;i--) pts.push([i/p, 1 - r()*a]);
+  for(let i=p-1;i>=1;i--) pts.push([r()*a, i/p]);
   return pts;
 }
 function polyCSS(pts){ return "polygon(" + pts.map(p => (p[0]*100).toFixed(2)+"% "+(p[1]*100).toFixed(2)+"%").join(",") + ")"; }
@@ -578,6 +579,7 @@ function frameStyle(it, w, h){
   switch(f){
     case "round": return { clip:"none", radius:m*0.07, pad:{t:0,r:0,b:0,l:0}, bg:"transparent", inner:false };
     case "polaroid": { const p = m*0.055; return { clip:"none", radius:2, pad:{t:p,r:p,b:m*0.17,l:p}, bg:"#fff", inner:false }; }
+    case "torn": { const p = m*0.012; return { clip:"torn", radius:0, pad:{t:p,r:p,b:p,l:p}, bg:"#FFFDF8", inner:false }; }
     case "vintage": { const p = m*0.05; return { clip:"none", radius:3, pad:{t:p,r:p,b:p,l:p}, bg:"#FBF6EC", inner:true }; }
     case "none": return { clip:"none", radius:0, pad:{t:0,r:0,b:0,l:0}, bg:"transparent", inner:false };
     default: return { clip:"cut", radius:0, pad:{t:0,r:0,b:0,l:0}, bg:"transparent", inner:false };
@@ -598,6 +600,7 @@ function layout(){
   wrap.style.width = f.w + "px";
   wrap.style.height = f.h + "px";
   wrap.style.transform = "scale(" + scaleK.toFixed(4) + ")";
+  board.style.setProperty("--inv", (1/scaleK).toFixed(4));
 }
 
 function render(){ renderBoard(); renderPanel(); }
@@ -668,9 +671,9 @@ function updateEl(el, it){
 
   const paper = el.firstChild;
   const seed = it.seed || hashSeed(it.id);
-  const pts = it.type === "text" ? cutPoints(seed, 0.012) : cutPoints(seed, 0.008);
+  const pts = it.type === "text" ? cutPoints(seed, 0.012) : (it.frame === "torn" ? cutPoints(seed, 0.030, 18) : cutPoints(seed, 0.008));
   const fs = frameStyle(it, g.w, g.h);
-  paper.style.clipPath = fs.clip === "cut" ? polyCSS(pts) : "none";
+  paper.style.clipPath = fs.clip === "cut" || fs.clip === "torn" ? polyCSS(pts) : "none";
   paper.style.borderRadius = fs.radius + "px";
   paper.style.background = fs.bg;
   paper.style.boxShadow = fs.inner ? "inset 0 0 0 1px rgba(26,25,23,.20)" : "none";
@@ -766,7 +769,7 @@ function panelImage(it){
     '<div class="mini" style="margin-top:6px"><button data-act="cropAll">Aplicar recorte a todas</button></div>' +
     '<p class="hint">Arrastrá la foto dentro del marco para elegir qué parte se ve. Rueda del mouse para acercar.</p></div>' +
   '<div class="sect"><h4>Borde</h4><div class="chips">' +
-    frameBtn("cut","Recorte") + frameBtn("round","Redondeado") + frameBtn("polaroid","Polaroid") +
+    frameBtn("cut","Recorte") + frameBtn("torn","Papel roto") + frameBtn("round","Redondeado") + frameBtn("polaroid","Polaroid") +
     frameBtn("vintage","Vintage") + frameBtn("none","Sin borde") +
     '</div></div>' +
   '<div class="sect"><h4>Sombra</h4><div class="seg">' +
@@ -1341,9 +1344,9 @@ function drawItem(g, it, W, H, mult){
   g.translate(it.x*W, it.y*H);
   g.rotate(it.rot*Math.PI/180);
   const seed = it.seed || hashSeed(it.id);
-  const pts = cutPoints(seed, it.type === "text" ? 0.012 : 0.008);
+  const pts = it.type === "text" ? cutPoints(seed, 0.012) : (it.frame === "torn" ? cutPoints(seed, 0.030, 18) : cutPoints(seed, 0.008));
   const fs = frameStyle(it, w, h);
-  const clipped = fs.clip === "cut";
+  const clipped = fs.clip === "cut" || fs.clip === "torn";
   const radius = fs.radius*mult;
   const shape = () => { if(clipped) pathFrom(g, pts, -w/2, -h/2, w, h); else rr(g, -w/2, -h/2, w, h, radius); };
 
