@@ -80,12 +80,15 @@ input,textarea,select{font:inherit;color:inherit}
 #board.pizarra::after{opacity:.5}
 #empty{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:10px;color:var(--faint);font-size:13px;pointer-events:none;z-index:2;text-align:center;padding:0 40px;
+  gap:14px;color:#9A948A;font-size:17px;pointer-events:none;z-index:2;text-align:center;padding:0 40px;line-height:1.5;
 }
-#empty .k{font-size:12px;letter-spacing:.02em}
+#empty .k{font-size:17px;letter-spacing:-.005em}
+#empty .sub{font-size:14px;color:#B5AFA4}
 #empty kbd{
-  font-family:inherit;font-size:11px;background:rgba(26,25,23,.06);border-radius:5px;padding:2px 6px;color:#6D675E;
+  font-family:inherit;font-size:14px;background:rgba(26,25,23,.07);border-radius:6px;padding:3px 8px;color:#6D675E;
 }
+body.dark #empty{color:#8E8880}
+body.dark #empty kbd{background:rgba(255,255,255,.10);color:#C9C3B9}
 
 /* ---------- items ---------- */
 .item{position:absolute;will-change:transform;touch-action:none;transform-origin:center center}
@@ -211,6 +214,100 @@ textarea:focus{border-color:rgba(26,25,23,.32)}
   border:1.5px dashed rgba(26,25,23,.28);border-radius:16px;padding:28px 40px;font-size:13px;color:#4A453E;
   background:rgba(252,250,246,.7);
 }
+/* ---------- intro ---------- */
+#intro{
+  position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--paper);gap:22px;text-align:center;padding:24px;
+  transition:opacity .45s ease, visibility .45s;
+}
+#intro.gone{opacity:0;visibility:hidden}
+#intro .mark{font-size:64px;font-weight:600;letter-spacing:-.045em;line-height:1;color:var(--ink)}
+#intro .tag{font-size:14px;color:var(--muted);max-width:340px;line-height:1.55}
+#intro .go{
+  margin-top:6px;height:40px;padding:0 22px;border-radius:11px;background:var(--ink);color:var(--paper);
+  font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:8px;transition:transform .12s;
+}
+#intro .go:hover{transform:translateY(-1px)}
+#intro .row{display:flex;gap:8px;align-items:center}
+#intro .ghost{height:40px;padding:0 16px;border-radius:11px;font-size:13px;color:var(--muted);border:1px solid var(--line-2)}
+#intro .ghost:hover{background:rgba(26,25,23,.05)}
+#intro .foot{position:absolute;bottom:22px;font-size:11.5px;color:var(--faint)}
+body.dark #intro{background:#141312}
+body.dark #intro .ghost:hover{background:rgba(255,255,255,.07)}
+
+/* ---------- menú contextual ---------- */
+#ctxMenu{
+  position:fixed;z-index:120;min-width:200px;background:rgba(252,250,246,.97);backdrop-filter:blur(18px);
+  border:1px solid rgba(26,25,23,.08);border-radius:11px;box-shadow:0 10px 30px rgba(26,25,23,.18);
+  padding:5px;display:none;
+}
+#ctxMenu.open{display:block}
+#ctxMenu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;padding:7px 9px;border-radius:7px;font-size:12.5px;text-align:left;color:#2C2925}
+#ctxMenu button:hover{background:rgba(26,25,23,.06)}
+#ctxMenu button small{color:var(--faint);font-size:11px}
+#ctxMenu .sep{height:1px;background:var(--line);margin:4px 6px}
+body.dark #ctxMenu{background:rgba(30,29,27,.97);border-color:rgba(255,255,255,.08)}
+body.dark #ctxMenu button{color:#E6E1D7}
+body.dark #ctxMenu button:hover{background:rgba(255,255,255,.07)}
+
+/* ---------- panel de inspiración ---------- */
+#linksPop{
+  position:fixed;z-index:110;width:300px;background:rgba(252,250,246,.97);backdrop-filter:blur(20px);
+  border:1px solid rgba(26,25,23,.08);border-radius:14px;box-shadow:var(--shadow-panel);padding:12px;display:none;
+}
+#linksPop.open{display:block}
+#linksPop h5{margin:0 0 4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+#linksPop p{margin:0 0 10px;font-size:11.5px;color:var(--muted);line-height:1.45}
+#linksPop a{
+  display:flex;align-items:center;justify-content:space-between;padding:7px 8px;border-radius:8px;
+  font-size:12.5px;color:#2C2925;text-decoration:none;
+}
+#linksPop a:hover{background:rgba(26,25,23,.06)}
+#linksPop a span{color:var(--faint);font-size:11px}
+body.dark #linksPop{background:rgba(30,29,27,.97);border-color:rgba(255,255,255,.08)}
+body.dark #linksPop a{color:#E6E1D7}
+body.dark #linksPop a:hover{background:rgba(255,255,255,.07)}
+
+/* ---------- dark ---------- */
+body.dark{background:#141312;--paper:#FCFAF6;--ink:#EDEAE4;--muted:#9A948A;--faint:#6E6961;
+  --line:rgba(255,255,255,.10);--line-2:rgba(255,255,255,.17);--glass:rgba(28,27,25,.82)}
+body.dark .topbar{background:linear-gradient(to bottom,rgba(20,19,18,.94),rgba(20,19,18,.76))}
+body.dark .brand b{color:#EDEAE4}
+body.dark .tb-btn{color:#CFC9BF}
+body.dark .tb-btn:hover{background:rgba(255,255,255,.07)}
+body.dark .tb-primary{background:#EDEAE4;color:#141312}
+body.dark .tb-primary:hover{background:#fff}
+body.dark #panel{background:var(--glass);border-color:rgba(255,255,255,.08)}
+body.dark .p-head .t{color:#8E8880}
+body.dark .sect h4{color:#B7B1A7}
+body.dark .chip{background:rgba(255,255,255,.07);color:#CFC9BF}
+body.dark .chip:hover{background:rgba(255,255,255,.12)}
+body.dark .chip.on{background:#EDEAE4;color:#141312}
+body.dark .seg{background:rgba(255,255,255,.07)}
+body.dark .seg button{color:#CFC9BF}
+body.dark .seg button.on{background:#2C2A27;color:#EDEAE4;box-shadow:none}
+body.dark .mini button{background:rgba(255,255,255,.07);color:#CFC9BF}
+body.dark .mini button:hover{background:rgba(255,255,255,.12)}
+body.dark textarea{background:rgba(255,255,255,.06);color:#EDEAE4;border-color:rgba(255,255,255,.14)}
+body.dark .fonts button{background:rgba(255,255,255,.07)}
+body.dark .fonts button.on{background:#EDEAE4;color:#141312}
+body.dark .menu{background:rgba(30,29,27,.97);border-color:rgba(255,255,255,.08)}
+body.dark .menu button{color:#E6E1D7}
+body.dark .menu button:hover{background:rgba(255,255,255,.07)}
+body.dark .menu .sep{background:rgba(255,255,255,.10)}
+body.dark #board{box-shadow:0 2px 8px rgba(0,0,0,.45),0 26px 70px rgba(0,0,0,.55)}
+body.dark input[type=range]::-webkit-slider-runnable-track{background:rgba(255,255,255,.18)}
+body.dark input[type=range]::-webkit-slider-thumb{background:#2C2A27;border-color:rgba(255,255,255,.35)}
+body.dark .p-toggle{color:#CFC9BF}
+
+/* ---------- hoja: puntos ---------- */
+#board.dots::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(rgba(26,25,23,.55) 1px, transparent 1.2px);
+  background-size:26px 26px;background-position:0 0;opacity:.12;
+}
+#board.pizarra.dots::before{opacity:.16;background-image:radial-gradient(rgba(60,45,30,.6) 1px, transparent 1.2px)}
+
 @media (max-width:820px){
   .brand span{display:none}
   .tb-btn span{display:none}
@@ -246,6 +343,12 @@ textarea:focus{border-color:rgba(26,25,23,.32)}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
   </button>
   <div class="spacer"></div>
+  <button class="tb-btn icon" id="btnLinks" title="Sitios de imágenes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+  </button>
+  <button class="tb-btn icon" id="btnTheme" title="Modo oscuro">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
+  </button>
   <button class="tb-primary" id="btnExport">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8m0 0 3.5 3.5M12 8 8.5 11.5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
     Exportar
@@ -257,7 +360,7 @@ textarea:focus{border-color:rgba(26,25,23,.32)}
     <div id="board">
       <div id="empty">
         <div class="k">Pegá imágenes con <kbd>⌘V</kbd> o arrastralas acá</div>
-        <div class="k" style="color:#C4BEB3">Después aleatorizá y recortá</div>
+        <div class="sub">Clic derecho en la hoja para más opciones, o doble clic para elegir archivos</div>
       </div>
     </div>
   </div>
@@ -274,6 +377,39 @@ textarea:focus{border-color:rgba(26,25,23,.32)}
 </div>
 
 <div id="drop"><div>Soltá las imágenes</div></div>
+
+<div id="intro">
+  <div class="mark">Gia</div>
+  <div class="tag">Pegá imágenes de cualquier lado, recortalas, sumá frases de cartulina y armá tu tablero. Después sale en PDF para imprimir o en un archivo para volver cuando quieras.</div>
+  <div class="row">
+    <button class="go" id="introStart">Empezar</button>
+    <button class="ghost" id="introOpen">Abrir un proyecto</button>
+  </div>
+  <div class="foot">v1.1</div>
+</div>
+
+<div id="ctxMenu">
+  <button data-ctx="paste">Pegar imagen <small>⌘V</small></button>
+  <button data-ctx="url">Pegar desde un link…</button>
+  <button data-ctx="file">Elegir archivos…</button>
+  <div class="sep"></div>
+  <button data-ctx="text">Agregar frase</button>
+  <button data-ctx="random">Aleatorizar tablero</button>
+</div>
+
+<div id="linksPop">
+  <h5>De dónde sacar imágenes</h5>
+  <p>Para pegar, abrí la imagen en el sitio, clic derecho y copiar. Después volvé acá y pegá.</p>
+  <a href="https://www.pinterest.com" target="_blank" rel="noopener">Pinterest <span>boards e ideas</span></a>
+  <a href="https://www.cosmos.so" target="_blank" rel="noopener">Cosmos <span>imágenes curadas</span></a>
+  <a href="https://savee.it" target="_blank" rel="noopener">Savee <span>moodboards</span></a>
+  <a href="https://www.are.na" target="_blank" rel="noopener">Are.na <span>colecciones</span></a>
+  <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash <span>fotos libres</span></a>
+  <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels <span>fotos libres</span></a>
+  <a href="https://www.tumblr.com/explore/trending" target="_blank" rel="noopener">Tumblr <span>estética</span></a>
+  <a href="https://www.behance.net" target="_blank" rel="noopener">Behance <span>referencia</span></a>
+  <a href="https://dribbble.com/shots/popular" target="_blank" rel="noopener">Dribbble <span>diseño</span></a>
+</div>
 <div id="toast"></div>
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 <input type="file" id="jsonInput" accept="application/json,.json,.gia" hidden>
@@ -313,7 +449,9 @@ const PHRASES = [
 
 /* ============ estado ============ */
 const LS = "gia.board.v1";
-let doc = { v:1, format:"a4", bg:"papel", chaos:0.55, items:[], z:1 };
+const LS_PREFS = "gia.prefs.v1";
+let doc = { v:2, format:"a4", bg:"papel", dots:false, pages:1, chaos:0.55, items:[], z:1 };
+let prefs = { theme:"light", colors:[] };
 let selId = null;
 let scaleK = 1;
 let cropId = null;
@@ -376,14 +514,32 @@ function polyCSS(pts){ return "polygon(" + pts.map(p => (p[0]*100).toFixed(2)+"%
 
 /* ============ guardado local ============ */
 let saveTimer = null;
-function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(doc)); } catch(e){} }, 250); }
+function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(doc)); localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); } catch(e){} }, 250); }
 function load(){
+  try {
+    const rawP = localStorage.getItem(LS_PREFS);
+    if(rawP){ const p = JSON.parse(rawP); if(p && typeof p === "object") prefs = Object.assign(prefs, p); }
+  } catch(e){}
+  applyTheme();
   try {
     const raw = localStorage.getItem(LS);
     if(!raw) return;
     const d = JSON.parse(raw);
-    if(d && Array.isArray(d.items)){ doc = Object.assign(doc, d); }
+    if(d && Array.isArray(d.items)){
+      doc = Object.assign(doc, d);
+      doc.items.forEach(migrateItem);
+    }
   } catch(e){}
+}
+function migrateItem(it){
+  if(it.frame === "recorte") it.frame = "cut";
+  else if(it.frame === "marco") it.frame = "polaroid";
+  if(!it.frame) it.frame = "cut";
+  if(it.shadow === undefined) it.shadow = true;
+  if(!it.fitMode) it.fitMode = "cover";
+}
+function applyTheme(){
+  document.body.classList.toggle("dark", prefs.theme === "dark");
 }
 
 /* ============ geometría ============ */
@@ -411,6 +567,23 @@ function geom(it){
   return { w: it.w * f.w, h: it.h * f.h };
 }
 
+function frameStyle(it, w, h){
+  const f = it.frame || "cut";
+  const m = Math.min(w, h);
+  if(it.type === "text"){
+    if(f === "round") return { clip:"none", radius:m*0.08, pad:{t:0,r:0,b:0,l:0}, bg:it.paper, inner:false };
+    if(f === "none")  return { clip:"none", radius:0, pad:{t:0,r:0,b:0,l:0}, bg:it.paper, inner:false };
+    return { clip:"cut", radius:0, pad:{t:0,r:0,b:0,l:0}, bg:it.paper, inner:false };
+  }
+  switch(f){
+    case "round": return { clip:"none", radius:m*0.07, pad:{t:0,r:0,b:0,l:0}, bg:"transparent", inner:false };
+    case "polaroid": { const p = m*0.055; return { clip:"none", radius:2, pad:{t:p,r:p,b:m*0.17,l:p}, bg:"#fff", inner:false }; }
+    case "vintage": { const p = m*0.05; return { clip:"none", radius:3, pad:{t:p,r:p,b:p,l:p}, bg:"#FBF6EC", inner:true }; }
+    case "none": return { clip:"none", radius:0, pad:{t:0,r:0,b:0,l:0}, bg:"transparent", inner:false };
+    default: return { clip:"cut", radius:0, pad:{t:0,r:0,b:0,l:0}, bg:"transparent", inner:false };
+  }
+}
+
 /* ============ render ============ */
 const els = new Map();
 
@@ -434,6 +607,7 @@ function renderBoard(){
   board.style.width = f.w + "px";
   board.style.height = f.h + "px";
   board.classList.toggle("pizarra", doc.bg === "pizarra");
+  board.classList.toggle("dots", !!doc.dots);
   layout();
 
   const seen = new Set();
@@ -495,22 +669,25 @@ function updateEl(el, it){
   const paper = el.firstChild;
   const seed = it.seed || hashSeed(it.id);
   const pts = it.type === "text" ? cutPoints(seed, 0.012) : cutPoints(seed, 0.008);
-  paper.style.clipPath = it.frame === "none" ? "none" : polyCSS(pts);
+  const fs = frameStyle(it, g.w, g.h);
+  paper.style.clipPath = fs.clip === "cut" ? polyCSS(pts) : "none";
+  paper.style.borderRadius = fs.radius + "px";
+  paper.style.background = fs.bg;
+  paper.style.boxShadow = fs.inner ? "inset 0 0 0 1px rgba(26,25,23,.20)" : "none";
 
   if(it.type === "image"){
-    const pad = it.frame === "marco" ? Math.min(g.w, g.h) * 0.045 : 0;
-    paper.style.background = it.frame === "marco" ? "#fff" : "transparent";
-    paper.style.padding = pad + "px";
     const img = paper.querySelector("img");
-    const rec = getImage(it.src);
     if(img.getAttribute("src") !== it.src) img.setAttribute("src", it.src);
-    img.style.inset = pad + "px";
+    img.style.top = fs.pad.t + "px";
+    img.style.right = fs.pad.r + "px";
+    img.style.bottom = fs.pad.b + "px";
+    img.style.left = fs.pad.l + "px";
+    img.style.objectFit = it.fitMode === "contain" ? "contain" : "cover";
     img.style.transform = "scale(" + it.zoom + ") translate(" + (it.ox*100) + "%," + (it.oy*100) + "%)";
   } else {
     const t = textGeom(it);
     const fnt = FONTS[it.font] || FONTS.heavy;
-    paper.style.background = it.paper;
-    const span = paper.querySelector(".strip span");
+    paper.style.background = it.paper;    const span = paper.querySelector(".strip span");
     span.textContent = t.txt;
     span.style.fontFamily = fnt.family + ", sans-serif";
     span.style.fontWeight = fnt.weight;
@@ -549,42 +726,67 @@ function renderPanel(){
 function panelGlobal(){
   const chips = Object.keys(FORMATS).map(k =>
     '<button class="chip ' + (doc.format===k?"on":"") + '" data-format="' + k + '">' + FORMATS[k].label + '</button>').join("");
+  const allShadow = doc.items.length ? doc.items.every(i => i.shadow !== false) : true;
   return '' +
   '<div class="p-head"><div class="t">Tablero</div><div class="x" style="opacity:.5">' + doc.items.length + (doc.items.length===1?" elemento":" elementos") + '</div></div>' +
   '<div class="sect"><h4>Formato</h4><div class="chips">' + chips + '</div></div>' +
-  '<div class="sect"><h4>Fondo</h4><div class="seg">' +
+  '<div class="sect"><h4>Hoja</h4><div class="seg">' +
     '<button class="' + (doc.bg==="papel"?"on":"") + '" data-bg="papel">Papel</button>' +
-    '<button class="' + (doc.bg==="pizarra"?"on":"") + '" data-bg="pizarra">Pizarra</button></div></div>' +
+    '<button class="' + (doc.bg==="pizarra"?"on":"") + '" data-bg="pizarra">Pizarra</button></div>' +
+    '<div class="seg" style="margin-top:6px">' +
+    '<button class="' + (doc.dots?"on":"") + '" data-dots="1">Con puntos</button>' +
+    '<button class="' + (!doc.dots?"on":"") + '" data-dots="0">Lisa</button></div></div>' +
+  '<div class="sect"><h4>Sombra en todo</h4><div class="seg">' +
+    '<button class="' + (allShadow?"on":"") + '" data-shadow-all="1">Con sombra</button>' +
+    '<button class="' + (!allShadow?"on":"") + '" data-shadow-all="0">Sin sombra</button></div></div>' +
+  '<div class="sect"><h4>Páginas al imprimir <em>' + (doc.pages>1 ? doc.pages + " hojas" : "1 hoja") + '</em></h4>' +
+    '<div class="chips">' +
+    [1,2,4,6].map(n => '<button class="chip ' + (doc.pages===n?"on":"") + '" data-pages="' + n + '">' + (n===1?"1":n===2?"1x2":n===4?"2x2":"2x3") + '</button>').join("") +
+    '</div><p class="hint">Con más de una hoja el PDF sale en varias A4 con marcas de corte.</p></div>' +
   '<div class="sect"><h4>Caos <em>' + pct(doc.chaos) + '</em></h4>' +
     '<input type="range" data-k="chaos" min="0" max="1" step="0.01" value="' + doc.chaos + '"></div>' +
   '<div class="sect"><h4>Tamaño <em>100%</em></h4>' +
     '<input type="range" data-k="size" min="0.4" max="1.8" step="0.01" value="1"></div>' +
   '<div class="sect"><h4>Espaciado <em>100%</em></h4>' +
     '<input type="range" data-k="spread" min="0.4" max="1.7" step="0.01" value="1"></div>' +
-  '<div class="sect"><p class="hint">Pegá imágenes con ⌘V. Doble clic en una foto para recortarla. ⌘Z deshace.</p></div>';
+  '<div class="sect"><p class="hint">Pegá con ⌘V, con clic derecho en la hoja, o doble clic para elegir archivos. Doble clic en una foto la recorta. ⌘Z deshace.</p></div>';
 }
 
 function panelImage(it){
   const zoomPct = Math.round(it.zoom*100);
+  const frameBtn = (k, label) => '<button class="' + ((it.frame||"cut")===k?"on":"") + '" data-frame="' + k + '">' + label + '</button>';
   return '' +
   '<div class="p-head"><div class="t">Foto</div><div class="x" data-act="deselect">Listo</div></div>' +
   '<div class="sect"><h4>Recorte <em>' + zoomPct + '%</em></h4>' +
     '<input type="range" data-k="zoom" min="1" max="3" step="0.01" value="' + it.zoom + '">' +
-    '<div class="mini" style="margin-top:9px"><button data-act="fit">Centrar</button><button data-act="cropAll">Aplicar a todas</button></div>' +
-    '<p class="hint">Arrastrá la foto dentro del marco para acomodarla. Rueda del mouse para acercar.</p></div>' +
-  '<div class="sect"><h4>Marco</h4><div class="seg">' +
-    '<button class="' + (it.frame!=="marco"?"on":"") + '" data-frame="recorte">Recorte</button>' +
-    '<button class="' + (it.frame==="marco"?"on":"") + '" data-frame="marco">Marco blanco</button></div></div>' +
+    '<div class="seg" style="margin-top:8px">' +
+      '<button class="' + (it.fitMode!=="contain"?"on":"") + '" data-fit="cover">Llenar</button>' +
+      '<button class="' + (it.fitMode==="contain"?"on":"") + '" data-fit="contain">Entera</button></div>' +
+    '<div class="mini" style="margin-top:8px"><button data-act="fit">Centrar</button><button data-act="natural">Tamaño original</button></div>' +
+    '<div class="mini" style="margin-top:6px"><button data-act="cropAll">Aplicar recorte a todas</button></div>' +
+    '<p class="hint">Arrastrá la foto dentro del marco para elegir qué parte se ve. Rueda del mouse para acercar.</p></div>' +
+  '<div class="sect"><h4>Borde</h4><div class="chips">' +
+    frameBtn("cut","Recorte") + frameBtn("round","Redondeado") + frameBtn("polaroid","Polaroid") +
+    frameBtn("vintage","Vintage") + frameBtn("none","Sin borde") +
+    '</div></div>' +
+  '<div class="sect"><h4>Sombra</h4><div class="seg">' +
+    '<button class="' + (it.shadow!==false?"on":"") + '" data-shadow="1">Con sombra</button>' +
+    '<button class="' + (it.shadow===false?"on":"") + '" data-shadow="0">Sin sombra</button></div></div>' +
   '<div class="sect"><h4>Cinta</h4><div class="seg">' +
     '<button class="' + (!it.tape?"on":"") + '" data-tape="0">Sin cinta</button>' +
     '<button class="' + (it.tape?"on":"") + '" data-tape="1">Con cinta</button></div></div>' +
   '<div class="sect"><h4>Giro <em>' + it.rot.toFixed(1) + '°</em></h4>' +
     '<input type="range" data-k="rot" min="-30" max="30" step="0.5" value="' + it.rot + '"></div>' +
-  '<div class="sect"><h4>Tamaño <em>' + pct(it.w) + '</em></h4>' +
-    '<input type="range" data-k="w" min="0.06" max="0.95" step="0.005" value="' + it.w + '"></div>' +
+  '<div class="sect"><h4>Ancho <em>' + pct(it.w) + '</em></h4>' +
+    '<input type="range" data-k="w" min="0.03" max="1.2" step="0.005" value="' + it.w + '">' +
+    '<h4 style="margin-top:10px">Alto <em>' + pct(it.h) + '</em></h4>' +
+    '<input type="range" data-k="h" min="0.03" max="1.6" step="0.005" value="' + it.h + '">' +
+    '<p class="hint">Alt al arrastrar la esquina cambia ancho y alto por separado.</p></div>' +
+  '<div class="sect"><h4>Capas</h4><div class="mini">' +
+    '<button data-act="back-all">Al fondo</button><button data-act="back">Atrás</button></div>' +
+    '<div class="mini" style="margin-top:6px"><button data-act="front">Adelante</button><button data-act="front-all">Al frente</button></div></div>' +
   '<div class="sect"><div class="mini">' +
-    '<button data-act="front">Al frente</button><button data-act="dup">Duplicar</button>' +
-    '<button data-act="del" class="danger">Borrar</button></div></div>';
+    '<button data-act="dup">Duplicar</button><button data-act="del" class="danger">Borrar</button></div></div>';
 }
 
 function panelText(it){
@@ -593,23 +795,39 @@ function panelText(it){
     return '<button class="' + (it.font===k?"on":"") + '" data-font="' + k + '" title="' + f.label + '" ' +
       'style="font-family:' + f.family + ',sans-serif;font-weight:' + f.weight + ';font-style:' + (f.italic?"italic":"normal") + '">Aa</button>';
   }).join("");
-  const sw = PAPERS.map(c =>
+  const swatch = (attr, list, cur) => list.map(c =>
+    '<button class="sw ' + (cur===c?"on":"") + '" data-' + attr + '="' + c + '" style="background:' + c + '"></button>').join("");
+  const customs = (prefs.colors || []).map(c =>
     '<button class="sw ' + (it.paper===c?"on":"") + '" data-paper="' + c + '" style="background:' + c + '"></button>').join("");
+  const frameBtn = (k, label) => '<button class="' + ((it.frame||"cut")===k?"on":"") + '" data-frame="' + k + '">' + label + '</button>';
   return '' +
   '<div class="p-head"><div class="t">Frase</div><div class="x" data-act="deselect">Listo</div></div>' +
   '<div class="sect"><textarea data-k="text" rows="2" placeholder="Escribí la frase">' + (it.text||"") + '</textarea></div>' +
   '<div class="sect"><h4>Tipografía</h4><div class="fonts">' + fontBtns + '</div></div>' +
-  '<div class="sect"><h4>Papel</h4><div class="swatches">' + sw + '</div></div>' +
+  '<div class="sect"><h4>Papel</h4><div class="swatches">' + swatch("paper", PAPERS, it.paper) + customs + '</div>' +
+    '<div class="row" style="margin-top:9px;align-items:center;gap:8px">' +
+      '<input type="color" id="paperPick" value="' + it.paper + '" style="width:34px;height:26px;padding:0;border:1px solid var(--line-2);border-radius:7px;background:none">' +
+      '<button class="chip" data-save-color="paper" style="width:auto;padding:0 10px;height:26px">Guardar color</button></div></div>' +
+  '<div class="sect"><h4>Color de letra</h4><div class="swatches">' + swatch("ink", INKS, it.ink) + '</div>' +
+    '<div class="row" style="margin-top:9px;align-items:center;gap:8px">' +
+      '<input type="color" id="inkPick" value="' + it.ink + '" style="width:34px;height:26px;padding:0;border:1px solid var(--line-2);border-radius:7px;background:none"></div></div>' +
+  '<div class="sect"><h4>Borde</h4><div class="chips">' +
+    frameBtn("cut","Recorte") + frameBtn("round","Redondeado") + frameBtn("none","Sin borde") + '</div></div>' +
   '<div class="sect"><h4>Giro <em>' + it.rot.toFixed(1) + '°</em></h4>' +
     '<input type="range" data-k="rot" min="-30" max="30" step="0.5" value="' + it.rot + '"></div>' +
   '<div class="sect"><h4>Tamaño <em>' + pct(it.size*10) + '</em></h4>' +
     '<input type="range" data-k="size" min="0.014" max="0.10" step="0.001" value="' + it.size + '"></div>' +
+  '<div class="sect"><h4>Sombra</h4><div class="seg">' +
+    '<button class="' + (it.shadow!==false?"on":"") + '" data-shadow="1">Con sombra</button>' +
+    '<button class="' + (it.shadow===false?"on":"") + '" data-shadow="0">Sin sombra</button></div></div>' +
   '<div class="sect"><h4>Cinta</h4><div class="seg">' +
     '<button class="' + (!it.tape?"on":"") + '" data-tape="0">Sin cinta</button>' +
     '<button class="' + (it.tape?"on":"") + '" data-tape="1">Con cinta</button></div></div>' +
+  '<div class="sect"><h4>Capas</h4><div class="mini">' +
+    '<button data-act="back-all">Al fondo</button><button data-act="back">Atrás</button></div>' +
+    '<div class="mini" style="margin-top:6px"><button data-act="front">Adelante</button><button data-act="front-all">Al frente</button></div></div>' +
   '<div class="sect"><div class="mini">' +
-    '<button data-act="front">Al frente</button><button data-act="dup">Duplicar</button>' +
-    '<button data-act="del" class="danger">Borrar</button></div></div>';
+    '<button data-act="dup">Duplicar</button><button data-act="del" class="danger">Borrar</button></div></div>';
 }
 
 /* ============ puntero ============ */
@@ -676,13 +894,18 @@ function startDrag(e, it, mode){
       it.x = clamp(base.x + dx/f.w, -0.2, 1.2);
       it.y = clamp(base.y + dy/f.h, -0.2, 1.2);
     } else if(mode === "br"){
-      const k = 1 + (lx/Math.max(24, g0.w) + ly/Math.max(24, g0.h));
-      if(it.type === "image"){
-        const ns = clamp(k, 0.25, 5);
-        it.w = clamp(base.w*ns, 0.03, 2.4);
-        it.h = clamp(base.h*ns, 0.03, 3.6);
+      if(it.type === "image" && ev.altKey){
+        it.w = clamp(base.w + (lx*2)/f.w, 0.02, 3);
+        it.h = clamp(base.h + (ly*2)/f.h, 0.02, 4);
       } else {
-        it.size = clamp(base.size*k, 0.012, 0.15);
+        const k = 1 + (lx/Math.max(24, g0.w) + ly/Math.max(24, g0.h));
+        if(it.type === "image"){
+          const ns = clamp(k, 0.25, 5);
+          it.w = clamp(base.w*ns, 0.03, 2.4);
+          it.h = clamp(base.h*ns, 0.03, 3.6);
+        } else {
+          it.size = clamp(base.size*k, 0.012, 0.15);
+        }
       }
     } else if(mode === "rot"){
       const cx = it.x*f.w, cy = it.y*f.h;
@@ -742,6 +965,10 @@ panel.addEventListener("focusin", e => {
 panel.addEventListener("change", () => { if(sliderBase){ save(); sliderBase = null; renderPanel(); } });
 
 panel.addEventListener("input", e => {
+  const id = e.target.id;
+  const cur0 = sel();
+  if(id === "paperPick" && cur0){ cur0.paper = e.target.value; cur0.ink = autoInk(cur0.paper); renderBoard(); save(); return; }
+  if(id === "inkPick" && cur0){ cur0.ink = e.target.value; renderBoard(); save(); return; }
   const k = e.target.dataset ? e.target.dataset.k : null;
   if(!k) return;
   const it = sel();
@@ -772,9 +999,13 @@ panel.addEventListener("input", e => {
   if(k === "rot"){ it.rot = parseFloat(e.target.value); const em = e.target.parentElement.querySelector("em"); if(em) em.textContent = it.rot.toFixed(1)+"°"; renderBoard(); return; }
   if(k === "w" && it.type === "image"){
     const v = parseFloat(e.target.value);
-    const base = sliderBase ? sliderBase.find(b => b.id === it.id) : null;
-    const ratio = base ? base.h/base.w : it.h/it.w;
-    it.w = v; it.h = clamp(v*ratio, 0.02, 3.6);
+    it.w = v;
+    const em = e.target.parentElement.querySelector("em"); if(em) em.textContent = pct(v);
+    renderBoard(); return;
+  }
+  if(k === "h" && it.type === "image"){
+    const v = parseFloat(e.target.value);
+    it.h = v;
     const em = e.target.parentElement.querySelector("em"); if(em) em.textContent = pct(v);
     renderBoard(); return;
   }
@@ -790,22 +1021,56 @@ panel.addEventListener("click", e => {
   const t = e.target.closest("button, .x");
   if(!t) return;
   const d = t.dataset;
-  if(d.format){ doc.format = d.format; clampAll(); pushUndo(); render(); save(); return; }
+  if(d.format){ pushUndo(); setFormat(d.format); render(); save(); return; }
   if(d.bg){ doc.bg = d.bg; render(); save(); return; }
+  if(d.dots){ doc.dots = d.dots === "1"; render(); save(); return; }
+  if(d.shadowAll){ pushUndo(); doc.items.forEach(i => i.shadow = d.shadowAll === "1"); render(); save(); return; }
+  if(d.pages){ doc.pages = parseInt(d.pages,10) || 1; renderPanel(); save(); return; }
   const it = sel();
+  if(d.fit && it){ it.fitMode = d.fit; it.zoom = 1; it.ox = 0; it.oy = 0; render(); save(); return; }
+  if(d.shadow && it){ it.shadow = d.shadow === "1"; render(); save(); return; }
   if(d.frame && it){ it.frame = d.frame; render(); save(); return; }
   if(d.tape && it){ it.tape = d.tape === "1"; render(); save(); return; }
   if(d.font && it){ it.font = d.font; it.ink = autoInk(it.paper); clampAll(); render(); save(); return; }
   if(d.paper && it){ it.paper = d.paper; it.ink = autoInk(d.paper); clampAll(); render(); save(); return; }
+  if(d.saveColor && it){
+    const list = prefs.colors || [];
+    const c = it.paper;
+    if(!list.includes(c)) list.unshift(c);
+    prefs.colors = list.slice(0,10);
+    save(); renderPanel(); toast("Color guardado");
+    return;
+  }
   if(d.act){
     if(d.act === "deselect"){ selId = null; cropId = null; render(); return; }
     if(d.act === "fit"){ if(it && it.type==="image"){ it.zoom = 1; it.ox = 0; it.oy = 0; render(); save(); } return; }
+    if(d.act === "natural"){ if(it && it.type==="image" && it.baseW){ it.w = it.baseW; it.h = it.baseH; it.zoom = 1; it.ox = 0; it.oy = 0; render(); save(); } return; }
     if(d.act === "cropAll"){ cropAll(); return; }
-    if(d.act === "front"){ front(); return; }
+    if(d.act === "front"){ layer(it, "up"); return; }
+    if(d.act === "front-all"){ layer(it, "top"); return; }
+    if(d.act === "back"){ layer(it, "down"); return; }
+    if(d.act === "back-all"){ layer(it, "bottom"); return; }
     if(d.act === "dup"){ duplicate(); return; }
     if(d.act === "del"){ removeSel(); return; }
   }
 });
+
+function layer(it, mode){
+  if(!it) return;
+  pushUndo();
+  if(mode === "top"){ it.z = ++doc.z; }
+  else if(mode === "bottom"){ it.z = Math.min.apply(null, doc.items.map(o => o.z)) - 1; }
+  else {
+    const sorted = doc.items.slice().sort((a,b) => a.z - b.z);
+    const i = sorted.indexOf(it);
+    const j = mode === "up" ? i + 1 : i - 1;
+    if(j >= 0 && j < sorted.length){
+      const other = sorted[j];
+      const tmp = it.z; it.z = other.z; other.z = tmp;
+    }
+  }
+  render(); save();
+}
 
 function autoInk(hex){
   const h = hex.replace("#","");
@@ -826,6 +1091,24 @@ function clampAll(){
     it.x = clamp(it.x, hw+0.008, 1-hw-0.008);
     it.y = clamp(it.y, hh+0.008, 1-hh-0.008);
   });
+}
+
+function setFormat(k){
+  if(!FORMATS[k] || k === doc.format) return;
+  const oldF = fmt();
+  const newF = FORMATS[k];
+  const rx = oldF.wmm / newF.wmm, ry = oldF.hmm / newF.hmm;
+  doc.items.forEach(it => {
+    if(it.type === "image"){
+      it.w = clamp(it.w * rx, 0.02, 3);
+      it.h = clamp(it.h * ry, 0.02, 4);
+      if(it.baseW){ it.baseW *= rx; it.baseH *= ry; }
+    } else {
+      it.size = clamp(it.size * rx, 0.008, 0.2);
+    }
+  });
+  doc.format = k;
+  clampAll();
 }
 
 function randomize(){
@@ -896,7 +1179,7 @@ function addTextItem(opts){
     x: clamp(0.5 + Math.cos(ang)*rad, 0.15, 0.85),
     y: clamp(0.5 + Math.sin(ang)*rad*(f.w/f.h), 0.15, 0.85),
     rot: Math.round((Math.random()*2-1)*7*10)/10,
-    size: 0.042, tape: Math.random() > 0.35, frame:"recorte",
+    size: 0.042, tape: Math.random() > 0.35, frame:"cut",
     shadow: true, z: ++doc.z, seed: Math.floor(Math.random()*1e9)
   };
   doc.items.push(it);
@@ -916,8 +1199,8 @@ function addImageItem(src, iw, ih){
     id: uid(), type:"image", src: src,
     x: clamp(0.5 + Math.cos(ang)*rad, 0.18, 0.82),
     y: clamp(0.5 + Math.sin(ang)*rad*(f.w/f.h), 0.18, 0.82),
-    w: w, h: h, rot: Math.round((Math.random()*2-1)*5*10)/10,
-    zoom: 1, ox: 0, oy: 0, frame: "recorte", tape: Math.random() > 0.55,
+    w: w, h: h, baseW: w, baseH: h, rot: Math.round((Math.random()*2-1)*5*10)/10,
+    zoom: 1, ox: 0, oy: 0, fitMode: "cover", frame: "cut", tape: Math.random() > 0.55,
     shadow: true, z: ++doc.z, seed: Math.floor(Math.random()*1e9)
   };
   doc.items.push(it);
@@ -1046,6 +1329,10 @@ function pathFrom(g, pts, x, y, w, h){
   pts.forEach((p,i) => i ? g.lineTo(x+p[0]*w, y+p[1]*h) : g.moveTo(x+p[0]*w, y+p[1]*h));
   g.closePath();
 }
+function rr(g,x,y,w,h,r){
+  if(r > 0.5 && g.roundRect){ g.beginPath(); g.roundRect(x,y,w,h,r); }
+  else { g.beginPath(); g.rect(x,y,w,h); }
+}
 function drawItem(g, it, W, H, mult){
   const gg = geom(it);
   const w = gg.w*mult, h = gg.h*mult;
@@ -1054,11 +1341,13 @@ function drawItem(g, it, W, H, mult){
   g.rotate(it.rot*Math.PI/180);
   const seed = it.seed || hashSeed(it.id);
   const pts = cutPoints(seed, it.type === "text" ? 0.012 : 0.008);
-  const clipped = it.frame !== "none";
+  const fs = frameStyle(it, w, h);
+  const clipped = fs.clip === "cut";
+  const radius = fs.radius*mult;
+  const shape = () => { if(clipped) pathFrom(g, pts, -w/2, -h/2, w, h); else rr(g, -w/2, -h/2, w, h, radius); };
 
   g.save();
-  if(clipped) pathFrom(g, pts, -w/2, -h/2, w, h);
-  else { g.beginPath(); g.rect(-w/2,-h/2,w,h); }
+  shape();
   g.shadowColor = "rgba(26,25,23,0.24)";
   g.shadowBlur = Math.max(3, w*0.03)*mult;
   g.shadowOffsetY = Math.max(2, w*0.012)*mult;
@@ -1067,18 +1356,21 @@ function drawItem(g, it, W, H, mult){
   g.restore();
 
   if(it.type === "image"){
-    const pad = it.frame === "marco" ? Math.min(w,h)*0.045 : 0;
-    const iw = w - pad*2, ih = h - pad*2;
+    const iw = w - fs.pad.l - fs.pad.r;
+    const ih = h - fs.pad.t - fs.pad.b;
+    const x0 = -w/2 + fs.pad.l, y0 = -h/2 + fs.pad.t;
     g.save();
-    if(clipped){ pathFrom(g, pts, -w/2, -h/2, w, h); g.clip(); }
-    g.fillStyle = "#ffffff"; g.fillRect(-w/2, -h/2, w, h);
+    shape(); g.clip();
+    g.fillStyle = fs.bg === "transparent" ? "#ffffff" : fs.bg;
+    g.fillRect(-w/2, -h/2, w, h);
+    if(fs.inner){ g.strokeStyle = "rgba(26,25,23,.20)"; g.lineWidth = Math.max(1, w*0.004); g.stroke(); }
     const rec = IMG.get(it.src);
     if(rec && rec.ready){
-      const img = rec.img;
-      const s0 = Math.max(iw/img.naturalWidth, ih/img.naturalHeight);
-      const dw = img.naturalWidth*s0*it.zoom, dh = img.naturalHeight*s0*it.zoom;
-      const dx = -dw/2 + it.zoom*it.ox*iw;
-      const dy = -dh/2 + it.zoom*it.oy*ih;
+      const img = rec.img, nw = img.naturalWidth, nh = img.naturalHeight;
+      const s0 = it.fitMode === "contain" ? Math.min(iw/nw, ih/nh) : Math.max(iw/nw, ih/nh);
+      const dw = nw*s0*it.zoom, dh = nh*s0*it.zoom;
+      const dx = x0 + iw/2 - dw/2 + it.zoom*it.ox*iw;
+      const dy = y0 + ih/2 - dh/2 + it.zoom*it.oy*ih;
       g.drawImage(img, dx, dy, dw, dh);
     }
     g.restore();
@@ -1086,7 +1378,7 @@ function drawItem(g, it, W, H, mult){
     const tg = textGeom(it);
     const px = tg.px*mult;
     g.save();
-    if(clipped){ pathFrom(g, pts, -w/2, -h/2, w, h); g.clip(); }
+    shape(); g.clip();
     g.fillStyle = it.paper; g.fillRect(-w/2, -h/2, w, h);
     g.fillStyle = it.ink;
     g.font = fontStr(it, px);
@@ -1124,6 +1416,15 @@ function renderCanvas(mult){
   const g = c.getContext("2d");
   g.fillStyle = doc.bg === "pizarra" ? "#EDE4D5" : "#FCFAF6";
   g.fillRect(0,0,W,H);
+  if(doc.dots){
+    const step = 26*mult, rad = Math.max(1, step*0.035);
+    g.fillStyle = doc.bg === "pizarra" ? "rgba(60,45,30,.18)" : "rgba(26,25,23,.14)";
+    for(let y=step/2; y<H; y+=step){
+      for(let x=step/2; x<W; x+=step){
+        g.beginPath(); g.arc(x,y,rad,0,Math.PI*2); g.fill();
+      }
+    }
+  }
   doc.items.slice().sort((a,b) => a.z - b.z).forEach(it => drawItem(g, it, W, H, mult));
   g.fillStyle = grain(g);
   g.fillRect(0,0,W,H);
@@ -1146,7 +1447,7 @@ async function ensureFonts(){
 /* ============ export: PDF (sin dependencias) ============ */
 function b64ToBytes(b64){ const bin = atob(b64); const u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; }
 
-function buildPDF(jpeg, pw, ph, iw, ih){
+function buildPDFMulti(jpegs, pw, ph, iw, ih){
   const enc = new TextEncoder();
   const chunks = []; let len = 0;
   const put = u8 => { chunks.push(u8); len += u8.length; };
@@ -1158,33 +1459,67 @@ function buildPDF(jpeg, pw, ph, iw, ih){
     if(stream){ str("stream\n"); put(stream); str("\nendstream\n"); }
     str("endobj\n");
   };
+  const n = jpegs.length;
   str("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const kids = [];
+  for(let i=0;i<n;i++) kids.push((3+i*3) + " 0 R");
   obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
-  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-  obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pw.toFixed(2) + " " + ph.toFixed(2) + "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
-  obj(4, "<< /Type /XObject /Subtype /Image /Width " + iw + " /Height " + ih + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>", jpeg);
+  obj(2, "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + n + " >>");
   const content = "q\n" + pw.toFixed(2) + " 0 0 " + ph.toFixed(2) + " 0 0 cm\n/Im0 Do\nQ";
-  obj(5, "<< /Length " + content.length + " >>", enc.encode(content));
+  for(let i=0;i<n;i++){
+    const p = 3+i*3, im = 4+i*3, ct = 5+i*3;
+    obj(p, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pw.toFixed(2) + " " + ph.toFixed(2) + "] /Resources << /XObject << /Im0 " + im + " 0 R >> >> /Contents " + ct + " 0 R >>");
+    obj(im, "<< /Type /XObject /Subtype /Image /Width " + iw + " /Height " + ih + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpegs[i].length + " >>", jpegs[i]);
+    obj(ct, "<< /Length " + content.length + " >>", enc.encode(content));
+  }
+  const total = 3 + n*3;
   const xref = len;
-  let x = "xref\n0 6\n0000000000 65535 f \n";
-  for(let i=1;i<=5;i++) x += String(offsets[i]).padStart(10,"0") + " 00000 n \n";
+  let x = "xref\n0 " + total + "\n0000000000 65535 f \n";
+  for(let i=1;i<total;i++) x += String(offsets[i]).padStart(10,"0") + " 00000 n \n";
   str(x);
-  str("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  str("trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
   return new Blob(chunks, { type:"application/pdf" });
+}
+function cropMarks(g, w, h){
+  const m = Math.round(w*0.018), len = Math.round(w*0.055);
+  g.strokeStyle = "rgba(0,0,0,.5)";
+  g.lineWidth = Math.max(1, Math.round(w*0.0016));
+  const cs = [[m,m,1,1],[w-m,m,-1,1],[m,h-m,1,-1],[w-m,h-m,-1,-1]];
+  cs.forEach(c => {
+    g.beginPath();
+    g.moveTo(c[0], c[1] + c[3]*len);
+    g.lineTo(c[0], c[1]);
+    g.lineTo(c[0] + c[2]*len, c[1]);
+    g.stroke();
+  });
 }
 
 async function exportPDF(){
   await ensureFonts();
   const f = fmt();
+  const pages = doc.pages || 1;
+  const grid = pages === 2 ? [1,2] : pages === 4 ? [2,2] : pages === 6 ? [2,3] : [1,1];
+  const cols = grid[0], rows = grid[1];
   let c;
   try { c = renderCanvas(Math.min(2.4, 3000/f.w)); }
   catch(e){ toast("Una imagen no permite exportar. Volvé a pegarla"); return; }
-  const dataUrl = c.toDataURL("image/jpeg", 0.93);
-  const jpeg = b64ToBytes(dataUrl.split(",")[1]);
+  const tw = Math.floor(c.width/cols), th = Math.floor(c.height/rows);
+  const jpegs = [];
+  for(let r=0;r<rows;r++){
+    for(let col=0;col<cols;col++){
+      const tc = document.createElement("canvas");
+      tc.width = tw; tc.height = th;
+      const tg = tc.getContext("2d");
+      tg.drawImage(c, col*tw, r*th, tw, th, 0, 0, tw, th);
+      if(pages > 1) cropMarks(tg, tw, th);
+      const url = tc.toDataURL("image/jpeg", 0.93);
+      jpegs.push(b64ToBytes(url.split(",")[1]));
+    }
+  }
   const pw = f.wmm*72/25.4, ph = f.hmm*72/25.4;
-  const blob = buildPDF(jpeg, pw, ph, c.width, c.height);
-  download("gia-" + doc.format + ".pdf", blob);
-  toast("PDF listo para imprimir");
+  const blob = buildPDFMulti(jpegs, pw, ph, tw, th);
+  download("gia-" + doc.format + (pages>1 ? "-" + pages + "hojas" : "") + ".pdf", blob);
+  toast(pages > 1 ? "PDF de " + pages + " hojas listo" : "PDF listo para imprimir");
 }
 async function exportPNG(){
   await ensureFonts();
@@ -1248,6 +1583,72 @@ menu.addEventListener("click", e => {
   else if(a === "open") jsonInput.click();
 });
 
+/* tema */
+document.getElementById("btnTheme").addEventListener("click", () => {
+  prefs.theme = prefs.theme === "dark" ? "light" : "dark";
+  applyTheme(); save();
+});
+
+/* panel de inspiración */
+const linksPop = document.getElementById("linksPop");
+document.getElementById("btnLinks").addEventListener("click", e => {
+  e.stopPropagation();
+  const r = e.currentTarget.getBoundingClientRect();
+  linksPop.style.top = (r.bottom + 8) + "px";
+  linksPop.style.left = Math.max(12, Math.min(r.left - 60, window.innerWidth - 312)) + "px";
+  linksPop.classList.toggle("open");
+});
+
+/* menú contextual */
+const ctxMenu = document.getElementById("ctxMenu");
+board.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  ctxMenu.style.left = Math.min(e.clientX, window.innerWidth - 214) + "px";
+  ctxMenu.style.top = Math.min(e.clientY, window.innerHeight - 220) + "px";
+  ctxMenu.classList.add("open");
+});
+ctxMenu.addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if(!b) return;
+  ctxMenu.classList.remove("open");
+  const a = b.dataset.ctx;
+  if(a === "file") fileInput.click();
+  else if(a === "text"){ pushUndo(); const it = addTextItem(); selId = it.id; render(); save(); }
+  else if(a === "random") randomize();
+  else if(a === "url"){
+    const u = window.prompt("Pegá el link de la imagen");
+    if(u && /^https?:/i.test(u.trim())) addUrls([u.trim()]);
+  }
+  else if(a === "paste"){
+    try{
+      if(!navigator.clipboard || !navigator.clipboard.read) throw new Error("no api");
+      const items = await navigator.clipboard.read();
+      const files = [];
+      for(const item of items){
+        const type = item.types.find(t => t.startsWith("image/"));
+        if(type){ const blob = await item.getType(type); files.push(new File([blob], "pegada.png", { type })); }
+      }
+      if(files.length) addFiles(files);
+      else toast("El portapapeles no tiene imágenes. Probá con ⌘V");
+    }catch(err){ toast("El navegador no dejó leer el portapapeles. Usá ⌘V"); }
+  }
+});
+document.addEventListener("click", () => { ctxMenu.classList.remove("open"); linksPop.classList.remove("open"); });
+
+/* doble clic en la hoja vacía = elegir archivos */
+board.addEventListener("dblclick", e => {
+  if(e.target.closest(".item")) return;
+  fileInput.click();
+});
+
+/* intro */
+const intro = document.getElementById("intro");
+function closeIntro(){ intro.classList.add("gone"); try{ sessionStorage.setItem("gia.intro", "1"); }catch(err){} }
+document.getElementById("introStart").addEventListener("click", closeIntro);
+document.getElementById("introOpen").addEventListener("click", () => { closeIntro(); jsonInput.click(); });
+intro.addEventListener("click", e => { if(e.target === intro) closeIntro(); });
+try { if(sessionStorage.getItem("gia.intro") === "1") intro.classList.add("gone"); } catch(err){}
+
 /* pegar */
 document.addEventListener("paste", async e => {
   if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
@@ -1306,7 +1707,7 @@ load();
 render();
 if(/[?&]demo/.test(location.search) && !doc.items.length) demo();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { clampAll(); render(); });
-window.__gia = { renderCanvas, buildPDF, doc: () => doc, randomize, render, exportPDF };
+window.__gia = { renderCanvas, buildPDFMulti, doc: () => doc, randomize, render, exportPDF, prefs: () => prefs };
 
 })();
 </script>
