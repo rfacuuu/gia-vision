@@ -671,7 +671,7 @@ function startDrag(e, it, mode){
       it.x = clamp(base.x + dx/f.w, -0.2, 1.2);
       it.y = clamp(base.y + dy/f.h, -0.2, 1.2);
     } else if(mode === "br"){
-      const k = 1 + (lx*2)/Math.max(24, g0.w) + (ly*2)/Math.max(24, g0.h);
+      const k = 1 + (lx/Math.max(24, g0.w) + ly/Math.max(24, g0.h));
       if(it.type === "image"){
         const ns = clamp(k, 0.25, 5);
         it.w = clamp(base.w*ns, 0.03, 2.4);
