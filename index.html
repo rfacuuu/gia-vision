@@ -214,7 +214,11 @@ textarea:focus{border-color:rgba(26,25,23,.32)}
   .brand span{display:none}
   .tb-btn span{display:none}
   .tb-btn{padding:0 9px}
-  #panel{top:auto;bottom:0;left:0;right:0;width:auto;border-radius:16px 16px 0 0;max-height:46vh}
+  .p-toggle{display:flex;align-items:center;justify-content:center;gap:7px;height:42px;font-size:12px;font-weight:500;color:#4A453E;cursor:pointer;user-select:none}
+  .p-toggle span{font-size:11px;color:var(--faint);transition:transform .2s}
+  #panel.open .p-toggle span{transform:rotate(180deg)}
+  #panel{top:auto;bottom:0;left:0;right:0;width:auto;border-radius:16px 16px 0 0;max-height:54vh;transform:translateY(calc(100% - 42px));transition:transform .22s ease}
+  #panel.open{transform:translateY(0)}
 }
 </style>
 </head>
@@ -412,8 +416,8 @@ const els = new Map();
 function layout(){
   const f = fmt();
   const cs = getComputedStyle(stage);
-  const padX = window.innerWidth < 820 ? 24 : 90;
-  const padY = window.innerWidth < 820 ? 210 : 64;
+  const padX = window.innerWidth < 820 ? 22 : 90;
+  const padY = window.innerWidth < 820 ? 58 : 64;
   const availW = Math.max(120, stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - padX);
   const availH = Math.max(120, stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - padY);
   scaleK = Math.min(availW / f.w, availH / f.h);
@@ -537,8 +541,8 @@ function pct(v){ return Math.round(v*100) + "%"; }
 
 function renderPanel(){
   const it = sel();
-  if(!it){ panel.innerHTML = panelGlobal(); return; }
-  panel.innerHTML = it.type === "image" ? panelImage(it) : panelText(it);
+  const body = !it ? panelGlobal() : (it.type === "image" ? panelImage(it) : panelText(it));
+  panel.innerHTML = '<div class="p-toggle">Ajustes <span>⌃</span></div>' + body;
 }
 
 function panelGlobal(){
@@ -621,7 +625,7 @@ board.addEventListener("pointerdown", e => {
   }
   const it = byId(itemEl.dataset.id);
   if(!it) return;
-  if(selId !== it.id){ selId = it.id; cropId = null; render(); }
+  if(selId !== it.id){ selId = it.id; cropId = null; render(); if(window.innerWidth < 820) panel.classList.add("open"); }
   const h = e.target.dataset ? e.target.dataset.h : null;
   let mode = "move";
   if(h === "br") mode = "br";
@@ -781,6 +785,7 @@ panel.addEventListener("input", e => {
 });
 
 panel.addEventListener("click", e => {
+  if(e.target.closest(".p-toggle")){ panel.classList.toggle("open"); return; }
   const t = e.target.closest("button, .x");
   if(!t) return;
   const d = t.dataset;
