@@ -1033,6 +1033,7 @@ panel.addEventListener("click", e => {
   if(d.tape && it){ it.tape = d.tape === "1"; render(); save(); return; }
   if(d.font && it){ it.font = d.font; it.ink = autoInk(it.paper); clampAll(); render(); save(); return; }
   if(d.paper && it){ it.paper = d.paper; it.ink = autoInk(d.paper); clampAll(); render(); save(); return; }
+  if(d.ink && it){ it.ink = d.ink; render(); save(); return; }
   if(d.saveColor && it){
     const list = prefs.colors || [];
     const c = it.paper;
@@ -1235,7 +1236,7 @@ function cropAll(){
   const targetAspect = (it.w*f.w)/(it.h*f.h);
   doc.items.forEach(o => {
     if(o.type !== "image" || o.id === it.id) return;
-    o.zoom = it.zoom; o.ox = it.ox; o.oy = it.oy;
+    o.zoom = it.zoom; o.ox = it.ox; o.oy = it.oy; o.fitMode = it.fitMode;
     o.h = clamp(o.w*(f.w/f.h)/targetAspect, 0.02, 3.6);
   });
   render(); save();
