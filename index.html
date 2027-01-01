@@ -1286,8 +1286,13 @@ function tourShow(i){
   card.style.width = cw + "px";
   const ch = card.offsetHeight || 150;
   const left = Math.min(Math.max(12, r.left + r.width/2 - cw/2), window.innerWidth - cw - 12);
-  let top = r.bottom + 14;
-  if(top + ch > window.innerHeight - 12) top = Math.max(12, r.top - 14 - ch);
+  const vhh = window.innerHeight;
+  let top;
+  if(r.height > vhh * 0.5){ top = vhh - ch - 26; }
+  else {
+    top = r.bottom + 14;
+    if(top + ch > vhh - 12) top = Math.max(12, r.top - 14 - ch);
+  }
   card.style.left = left + "px";
   card.style.top = top + "px";
 }
