@@ -647,11 +647,6 @@ body.dark #tip{background:#F4EFE6;color:#26241F;box-shadow:0 8px 22px rgba(0,0,0
 /* ---------- hojas en fila ---------- */
 #stage{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth;justify-content:flex-start}
 #stage::-webkit-scrollbar{height:0;width:0;display:none}
-/* barra propia de la fila de hojas */
-#rowBar{position:fixed;height:3px;border-radius:3px;background:rgba(26,25,23,.22);opacity:0;
-  pointer-events:none;transition:opacity .34s ease;z-index:40;left:0;top:0;width:0}
-body.dark #rowBar{background:rgba(255,255,255,.26)}
-@media (prefers-reduced-motion:reduce){ #rowBar{transition:none} }
 #sheetRow{display:flex;align-items:center;gap:30px;padding:0 70px;min-width:max-content;margin:auto;
   transform-origin:50% 50%;transition:transform .3s cubic-bezier(.32,.72,.28,1);will-change:transform}
 @media (prefers-reduced-motion:reduce){ #sheetRow{transition:none} }
@@ -722,7 +717,6 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
   </button>
 </header>
 
-<div id="rowBar"></div>
 <div id="stage">
   <div id="sheetRow">
   <div id="activeCell" class="sheetCell on">
@@ -820,7 +814,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.68</div>
+  <div class="foot">v1.69</div>
 </div>
 
 <div id="ctxMenu">
@@ -1125,32 +1119,17 @@ function centerActiveX(smooth){
 }
 function sheetRowScroll(){ centerActiveX(true); }
 
-/* barra de scroll propia: aparece al scrollear o al pasar el mouse, se desvanece */
-const rowBar = document.getElementById("rowBar");
-let rowBarT = 0, rowBarHover = false;
-function rowBarSync(){
+/* sin barra visible: la rueda vertical corre la fila al costado */
+stage.addEventListener("wheel", e => {
+  if(e.defaultPrevented) return;
   const max = stage.scrollWidth - stage.clientWidth;
-  if(!rowBar || max <= 2){ if(rowBar) rowBar.style.opacity = 0; return; }
-  const sr = stage.getBoundingClientRect();
-  const trackW = stage.clientWidth;
-  const w = Math.max(40, trackW * (stage.clientWidth / stage.scrollWidth));
-  const x = sr.left + (stage.scrollLeft / max) * (trackW - w);
-  rowBar.style.width = Math.round(w) + "px";
-  rowBar.style.left = Math.round(x) + "px";
-  rowBar.style.top = Math.round(sr.top + stage.clientHeight - 6) + "px";
-}
-function rowBarShow(sticky){
-  if(!rowBar) return;
-  rowBarSync();
-  rowBar.style.opacity = 1;
-  clearTimeout(rowBarT);
-  rowBarT = setTimeout(() => { if(!rowBarHover) rowBar.style.opacity = 0; }, sticky ? 1100 : 850);
-}
-if(rowBar && stage){
-  stage.addEventListener("scroll", () => rowBarShow(false), { passive: true });
-  stage.addEventListener("mouseenter", () => { rowBarHover = true; rowBarShow(true); });
-  stage.addEventListener("mouseleave", () => { rowBarHover = false; clearTimeout(rowBarT); rowBarT = setTimeout(() => { rowBar.style.opacity = 0; }, 500); });
-}
+  if(max <= 2) return;
+  if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  if(!e.deltaY) return;
+  stage.scrollLeft += e.deltaY;
+  e.preventDefault();
+}, { passive: false });
+
 function goSheet(i){
   const t = clamp(i, 0, sheetCount() - 1);
   if(t === doc.active) return;
@@ -1278,7 +1257,7 @@ function renderSheets(){
     const prev = centerSig.split("|");
     const smooth = prev.length === 5 && (prev[0] !== String(doc.active) || prev[1] !== String(n));
     centerSig = sig;
-    requestAnimationFrame(() => { centerActiveX(smooth); rowBarSync(); });
+    requestAnimationFrame(() => centerActiveX(smooth));
   } else {
     /* reconstruir la fila no debe mover el scroll que hizo la persona */
     const max = Math.max(0, stage.scrollWidth - stage.clientWidth);
@@ -1288,7 +1267,6 @@ function renderSheets(){
       stage.scrollLeft = Math.min(keepX, max);
       stage.style.scrollBehavior = pb;
     }
-    rowBarSync();
   }
 }
 
