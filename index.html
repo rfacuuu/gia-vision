@@ -1784,6 +1784,13 @@ function giaFitText(t, targetW){
   if(g0.w > 1) t.size = clamp(t.size * (targetW/g0.w), 0.012, 0.09);
 }
 
+function giaImgArea(it, area){
+  const f = fmt();
+  const asp = giaAspect(it, f);
+  const w = Math.sqrt(Math.max(0.0006, area) * asp * (f.h/f.w));
+  giaImgWidth(it, w);
+}
+
 function giaTexts(texts, pool, maxOn){
   if(!texts.length || !pool.length) return;
   const keys = Object.keys(FONTS);
@@ -1793,9 +1800,9 @@ function giaTexts(texts, pool, maxOn){
     t.ink = autoInk(t.paper);
     const host = pool[Math.floor(Math.random()*pool.length)];
     const g = geom(host);
-    giaFitText(t, g.w * (i < maxOn ? (0.62 + Math.random()*0.30) : (0.40 + Math.random()*0.22)));
-    t.x = clamp(host.x + (Math.random()*2-1)*0.045, 0.06, 0.94);
-    t.y = clamp(host.y + (Math.random()*2-1)*0.045, 0.06, 0.94);
+    giaFitText(t, g.w * (i < maxOn ? (0.66 + Math.random()*0.28) : (0.42 + Math.random()*0.22)));
+    t.x = clamp(host.x + (Math.random()*2-1)*0.04, 0.06, 0.94);
+    t.y = clamp(host.y + (Math.random()*2-1)*0.04, 0.06, 0.94);
     t.rot = (Math.random()*2-1)*3.2;
     t.z = ++doc.z;
   });
@@ -1820,23 +1827,23 @@ function structHero(imgs, texts, f, rotMax){
   const arr = giaShuffle(imgs);
   if(!arr.length) return;
   const hero = arr[0], rest = arr.slice(1);
-  giaImgWidth(hero, 0.56 + Math.random()*0.12);
-  hero.x = 0.5 + (Math.random()*2-1)*0.05;
-  hero.y = 0.5 + (Math.random()*2-1)*0.05;
-  hero.rot = (Math.random()*2-1)*2.4;
-  const ring = rest.slice(0, 10), tail = rest.slice(10);
+  giaImgArea(hero, 0.30 + Math.random()*0.08);
+  hero.x = 0.5 + (Math.random()*2-1)*0.04;
+  hero.y = 0.5 + (Math.random()*2-1)*0.04;
+  hero.rot = (Math.random()*2-1)*2.2;
+  const ring = rest.slice(0, 9), tail = rest.slice(9);
   ring.forEach((it, i) => {
-    const a = (i/Math.max(1,ring.length))*Math.PI*2 + Math.random()*0.6;
-    const rx = 0.30 + Math.random()*0.13, ry = 0.31 + Math.random()*0.13;
-    giaImgWidth(it, 0.19 + Math.random()*0.15);
+    const a = (i/Math.max(1,ring.length))*Math.PI*2 + Math.random()*0.45;
+    const rx = 0.33 + Math.random()*0.10, ry = 0.34 + Math.random()*0.09;
+    giaImgArea(it, 0.055 + Math.random()*0.045);
     it.x = 0.5 + Math.cos(a)*rx;
     it.y = 0.5 + Math.sin(a)*ry;
     it.rot = (Math.random()*2-1)*rotMax;
   });
   tail.forEach(it => {
-    giaImgWidth(it, 0.13 + Math.random()*0.08);
-    it.x = 0.12 + Math.random()*0.76;
-    it.y = 0.12 + Math.random()*0.76;
+    giaImgArea(it, 0.030 + Math.random()*0.030);
+    it.x = 0.14 + Math.random()*0.72;
+    it.y = 0.14 + Math.random()*0.72;
     it.rot = (Math.random()*2-1)*rotMax;
   });
   giaZ([hero].concat(ring).concat(tail));
@@ -1850,10 +1857,10 @@ function structDenso(imgs, texts, f, rotMax){
   const rows = Math.max(2, Math.ceil(n/cols));
   arr.forEach((it, i) => {
     const c = i%cols, r = Math.floor(i/cols);
-    const big = i < Math.min(2, Math.ceil(n*0.25));
-    giaImgWidth(it, big ? (0.42 + Math.random()*0.16) : (0.24 + Math.random()*0.14));
-    it.x = (c+0.5)/cols + (Math.random()*2-1)*0.10;
-    it.y = (r+0.5)/rows + (Math.random()*2-1)*0.10;
+    const big = i < Math.min(2, Math.ceil(n*0.22));
+    giaImgArea(it, big ? (0.15 + Math.random()*0.06) : (0.055 + Math.random()*0.045));
+    it.x = (c+0.5)/cols + (Math.random()*2-1)*0.09;
+    it.y = (r+0.5)/rows + (Math.random()*2-1)*0.09;
     it.rot = (Math.random()*2-1)*rotMax;
   });
   giaZ(arr);
@@ -1865,9 +1872,10 @@ function structDiagonal(imgs, texts, f, rotMax){
   const n = arr.length;
   arr.forEach((it, i) => {
     const t = n > 1 ? i/(n-1) : 0.5;
-    giaImgWidth(it, i === 0 ? 0.56 : (0.46 - t*0.24));
-    it.x = 0.20 + t*0.60 + (Math.random()*2-1)*0.045;
-    it.y = 0.80 - t*0.60 + (Math.random()*2-1)*0.045;
+    giaImgArea(it, 0.24 - t*0.17);
+    const perp = (Math.random()*2-1)*0.10;
+    it.x = 0.18 + t*0.64 + perp*0.55;
+    it.y = 0.82 - t*0.64 + perp*0.45;
     it.rot = (i%2 ? 1 : -1) * (1.8 + Math.random()*rotMax);
   });
   giaZ(arr);
@@ -1880,18 +1888,20 @@ function structMosaico(imgs, texts, f, rotMax){
   const cols = Math.max(2, Math.round(Math.sqrt(Math.max(1,n) * (f.w/f.h))));
   const rows = Math.max(2, Math.ceil(n/cols));
   const cw = 1/cols, ch = 1/rows;
-  const hero = (n >= 5 && cols >= 3 && rows >= 3) ? arr[0] : null;
+  const cellA = cw*ch;
+  const hero = (n >= 6 && cols >= 3 && rows >= 3) ? arr[0] : null;
   arr.forEach((it, i) => {
     const c = i%cols, r = Math.floor(i/cols);
     if(it === hero){
-      giaImgWidth(it, cw*2*1.02);
+      giaImgArea(it, cellA*4*1.08);
       it.x = cw; it.y = ch;
+      it.rot = (Math.random()*2-1)*1.2;
     } else {
-      giaImgWidth(it, cw*(0.94 + Math.random()*0.14));
-      it.x = (c+0.5)*cw + (Math.random()*2-1)*cw*0.04;
-      it.y = (r+0.5)*ch + (Math.random()*2-1)*ch*0.04;
+      giaImgArea(it, cellA*(1.06 + Math.random()*0.16));
+      it.x = (c+0.5)*cw + (Math.random()*2-1)*cw*0.03;
+      it.y = (r+0.5)*ch + (Math.random()*2-1)*ch*0.03;
+      it.rot = (Math.random()*2-1)*1.5;
     }
-    it.rot = (Math.random()*2-1)*1.7;
   });
   giaZ(arr);
   giaTexts(texts, arr, 2);
