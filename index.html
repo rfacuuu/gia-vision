@@ -602,8 +602,8 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
 /* ---------- menú radial ---------- */
 #rscrim{position:fixed;inset:0;z-index:69;opacity:0;pointer-events:none;transition:opacity .18s ease;
   background-color:rgba(250,248,244,.9);
-  background-image:linear-gradient(rgba(26,25,23,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(26,25,23,.055) 1px,transparent 1px);
-  background-size:56px 56px;background-position:center;
+  background-image:linear-gradient(rgba(26,25,23,.042) 1px,transparent 1px),linear-gradient(90deg,rgba(26,25,23,.042) 1px,transparent 1px);
+  background-size:48px 48px;background-position:center;
   backdrop-filter:blur(3px) saturate(.9);-webkit-backdrop-filter:blur(3px) saturate(.9)}
 #rscrim.on{opacity:1;pointer-events:auto}
 body.dark #rscrim{background-color:rgba(20,19,18,.9);background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px)}
@@ -738,7 +738,7 @@ body.dark #radial .r-tip{background:#262523;color:#DCD6CC;border-color:rgba(255,
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.29</div>
+  <div class="foot">v1.30</div>
 </div>
 
 <div id="ctxMenu">
@@ -2874,8 +2874,9 @@ function setRadialActive(k){
   const [x, y] = rPos(it.deg, R_RING);
   const dx = Math.sin(rRad(it.deg)), dy = -Math.cos(rRad(it.deg));
   const px = Math.cos(rRad(it.deg)), py = Math.sin(rRad(it.deg));
-  const bx = x - dx * 25, by = y - dy * 25, w = 19;
-  const pts = [[bx + px*w, by + py*w], [bx - px*w, by - py*w], [CX, CY]]
+  const bx = x - dx * 22, by = y - dy * 22, w = 13;
+  const tipX = CX + dx * 54, tipY = CY + dy * 54;
+  const pts = [[bx + px*w, by + py*w], [bx - px*w, by - py*w], [tipX, tipY]]
     .map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ");
   rWedge.setAttribute("points", pts);
   if(rTip) rTip.textContent = it.label;
