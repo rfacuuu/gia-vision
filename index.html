@@ -740,7 +740,7 @@ body.dark #radial .r-tip{background:#262523;color:#DCD6CC;border-color:rgba(255,
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.32</div>
+  <div class="foot">v1.33</div>
 </div>
 
 <div id="ctxMenu">
@@ -1354,9 +1354,8 @@ function panelImage(it){
   '<div class="sect"><h4>Capas</h4><div class="mini">' +
     '<button data-act="back-all">Al fondo</button><button data-act="back">Atrás</button></div>' +
     '<div class="mini" style="margin-top:6px"><button data-act="front">Adelante</button><button data-act="front-all">Al frente</button></div>' +
-    (MOB() ? '' : '<p class="hint">Rueda del mouse sobre la foto: sube o baja de capa.</p>') + '</div>' +
-  '<div class="sect"><div class="mini">' +
-    '<button data-act="dup">Duplicar</button><button data-act="del" class="danger">Borrar</button></div></div>';
+    '<div class="mini" style="margin-top:6px"><button data-act="dup">Duplicar</button><button data-act="del" class="danger">Borrar</button></div>' +
+    (MOB() ? '' : '<p class="hint">Rueda del mouse sobre la foto: sube o baja de capa.</p>') + '</div>';
 }
 
 function panelText(it){
@@ -1394,9 +1393,8 @@ function panelText(it){
     '<button class="' + (it.tape?"on":"") + '" data-tape="1">Con cinta</button></div>') + '</div>' +
   '<div class="sect"><h4>Capas</h4><div class="mini">' +
     '<button data-act="back-all">Al fondo</button><button data-act="back">Atrás</button></div>' +
-    '<div class="mini" style="margin-top:6px"><button data-act="front">Adelante</button><button data-act="front-all">Al frente</button></div></div>' +
-  '<div class="sect"><div class="mini">' +
-    '<button data-act="dup">Duplicar</button><button data-act="del" class="danger">Borrar</button></div></div>';
+    '<div class="mini" style="margin-top:6px"><button data-act="front">Adelante</button><button data-act="front-all">Al frente</button></div>' +
+    '<div class="mini" style="margin-top:6px"><button data-act="dup">Duplicar</button><button data-act="del" class="danger">Borrar</button></div></div>';
 }
 
 /* ============ puntero ============ */
