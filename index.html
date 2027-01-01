@@ -710,7 +710,10 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
   #panel .p-body .seg button{height:30px;font-size:11.5px}
   #panel .p-body .mini{gap:6px;flex-wrap:wrap}
   #panel .p-body .mini button{height:32px;font-size:11.5px}
-  #panel .p-body .row{flex-wrap:wrap}
+  #panel .p-body .row{flex-wrap:wrap;min-width:0}
+  #panel .p-body .sect input[type=url],#panel .p-body .sect input[type=text]{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+  #panel .p-body .sect textarea{width:100%;max-width:100%;box-sizing:border-box}
+  #panel .p-body .sect{min-width:0}
   #panel .p-body .sw{width:22px;height:22px}
   #panel .p-body .swatches{gap:5px}
   #panel .p-body .fonts button{height:32px;font-size:12.5px}
@@ -864,7 +867,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.72</div>
+  <div class="foot">v1.73</div>
 </div>
 
 <div id="ctxMenu">
@@ -1984,12 +1987,14 @@ function tourShow(i){
   card.style.width = cw + "px";
   const ch = card.offsetHeight || 150;
   const left = Math.min(Math.max(12, r.left + r.width/2 - cw/2), window.innerWidth - cw - 12);
-  const vhh = window.innerHeight;
+  const mnavEl = document.getElementById("mnav");
+  const barH = (MOB() && mnavEl && getComputedStyle(mnavEl).display !== "none") ? mnavEl.offsetHeight : 0;
+  const vhh = window.innerHeight - barH;
   let top;
-  if(r.height > vhh * 0.5){ top = vhh - ch - 26; }
+  if(r.height > vhh * 0.5){ top = vhh - ch - 18; }
   else {
     top = r.bottom + 14;
-    if(top + ch > vhh - 12) top = Math.max(12, r.top - 14 - ch);
+    if(top + ch > vhh - 10) top = Math.max(12, r.top - 14 - ch);
   }
   card.style.left = left + "px";
   card.style.top = top + "px";
@@ -3336,6 +3341,14 @@ load();
 render();
 syncPanelSpace();
 if(/[?&]demo/.test(location.search) && !doc.items.length) demo();
+if(MOB()){
+  const em = document.getElementById("empty");
+  if(em){
+    const k = em.querySelector(".k"), sb = em.querySelector(".sub");
+    if(k) k.textContent = "Tocá Fotos para sumar imágenes";
+    if(sb) sb.textContent = "Mantené presionada la hoja para más opciones";
+  }
+}
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { clampAll(); render(); });
 
 /* ============ dock + radial ============ */
