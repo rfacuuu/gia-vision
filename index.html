@@ -229,8 +229,9 @@ textarea:focus{border-color:rgba(26,25,23,.32)}
 /* ---------- onboarding ---------- */
 #tour{position:fixed;inset:0;z-index:200;display:none}
 #tour.on{display:block}
-#tour .hole{position:fixed;border-radius:14px;pointer-events:none;
-  box-shadow:0 0 0 9999px rgba(18,17,16,.56);transition:left .26s cubic-bezier(.2,.7,.2,1),top .26s cubic-bezier(.2,.7,.2,1),width .26s,height .26s}
+#tour .dim{position:fixed;background:rgba(18,17,16,.58);transition:all .26s cubic-bezier(.2,.7,.2,1)}
+#tour .hole{position:fixed;border-radius:14px;pointer-events:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.55) inset;
+  transition:left .26s cubic-bezier(.2,.7,.2,1),top .26s cubic-bezier(.2,.7,.2,1),width .26s,height .26s}
 #tour .card{position:fixed;background:var(--paper);border-radius:14px;padding:15px 16px 13px;
   box-shadow:0 14px 44px rgba(18,17,16,.30);transition:left .26s,top .26s}
 #tour .step{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
@@ -570,6 +571,10 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
   <a href="https://dribbble.com/shots/popular" target="_blank" rel="noopener">Dribbble <span>diseño</span></a>
 </div>
 <div id="tour" aria-hidden="true">
+  <div class="dim" data-d="t"></div>
+  <div class="dim" data-d="b"></div>
+  <div class="dim" data-d="l"></div>
+  <div class="dim" data-d="r"></div>
   <div class="hole"></div>
   <div class="card">
     <div class="step"></div>
@@ -1257,25 +1262,34 @@ function tourShow(i){
   const r = r0;
   const pad = 6;
   const hole = tourEl.querySelector(".hole");
-  hole.style.left = (r.left - pad) + "px";
-  hole.style.top = (r.top - pad) + "px";
-  hole.style.width = (r.width + pad*2) + "px";
-  hole.style.height = (r.height + pad*2) + "px";
+  const hl = Math.max(0, r.left - pad), ht = Math.max(0, r.top - pad);
+  const hw = r.width + pad*2, hh = r.height + pad*2;
+  hole.style.left = hl + "px";
+  hole.style.top = ht + "px";
+  hole.style.width = hw + "px";
+  hole.style.height = hh + "px";
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const dim = d => tourEl.querySelector('.dim[data-d="' + d + '"]');
+  const t = dim("t"), b = dim("b"), l = dim("l"), rr = dim("r");
+  t.style.cssText = "left:0;top:0;width:" + vw + "px;height:" + ht + "px";
+  b.style.cssText = "left:0;top:" + (ht + hh) + "px;width:" + vw + "px;height:" + Math.max(0, vh - ht - hh) + "px";
+  l.style.cssText = "left:0;top:" + ht + "px;width:" + hl + "px;height:" + hh + "px";
+  rr.style.cssText = "left:" + (hl + hw) + "px;top:" + ht + "px;width:" + Math.max(0, vw - hl - hw) + "px;height:" + hh + "px";
   tourEl.querySelector(".step").textContent = (i+1) + " de " + steps.length;
   tourEl.querySelector("h3").textContent = st.t;
   tourEl.querySelector("p").textContent = st.d;
   tourEl.querySelector(".next").textContent = (i === steps.length - 1) ? "Listo" : "Siguiente";
+  tourEl.classList.add("on");
+  tourOpen = true;
   const card = tourEl.querySelector(".card");
   const cw = Math.min(320, window.innerWidth - 32);
   card.style.width = cw + "px";
-  const ch = card.offsetHeight;
+  const ch = card.offsetHeight || 150;
   const left = Math.min(Math.max(12, r.left + r.width/2 - cw/2), window.innerWidth - cw - 12);
   let top = r.bottom + 14;
   if(top + ch > window.innerHeight - 12) top = Math.max(12, r.top - 14 - ch);
   card.style.left = left + "px";
   card.style.top = top + "px";
-  tourEl.classList.add("on");
-  tourOpen = true;
 }
 function tourStart(){ tourShow(0); }
 function tourEnd(){
