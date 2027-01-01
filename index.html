@@ -643,7 +643,7 @@ body.dark #radial .r-sw{border-color:rgba(255,255,255,.22)}
   transform:translate(-50%,-50%);border:1px solid rgba(26,25,23,.22)}
 #radial .r-sw .sw-fill.sh{box-shadow:0 5px 9px rgba(26,25,23,.5),0 1px 2px rgba(26,25,23,.3)}
 #radial .r-sw .sw-fill.fl::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:1.5px;background:rgba(26,25,23,.5);transform:translate(-50%,-50%) rotate(-45deg)}
-#radial .r-hint{position:absolute;left:280px;top:418px;transform:translateX(-50%) translateY(3px);
+#radial .r-hint{position:absolute;left:280px;top:428px;transform:translateX(-50%) translateY(3px);
   font:600 11px/1 var(--ui,Inter,system-ui,sans-serif);letter-spacing:.01em;color:#fff;
   background:rgba(26,25,23,.88);padding:6px 11px;border-radius:999px;white-space:nowrap;
   opacity:0;pointer-events:none;transition:opacity .14s ease,transform .14s ease}
@@ -763,7 +763,7 @@ body.dark #radial .r-panel .rp-btn{background:rgba(255,255,255,.09);color:#EDE9E
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.26</div>
+  <div class="foot">v1.27</div>
 </div>
 
 <div id="ctxMenu">
@@ -2882,7 +2882,7 @@ R_RING.forEach((a, i) => {
   const b = document.createElement("button");
   b.className = "r-sw"; b.dataset.ring = a.k;
   b.title = a.label; b.setAttribute("aria-label", a.label);
-  rRest(b, 206, -82 + i*32.8);
+  rRest(b, 188, -82 + i*32.8);
   const f = document.createElement("span");
   f.className = "sw-fill" + (a.card ? (" " + a.card) : "");
   f.style.background = a.fill;
