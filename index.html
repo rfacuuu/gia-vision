@@ -111,6 +111,31 @@ body.dark #empty kbd{background:rgba(255,255,255,.10);color:#C9C3B9}
 }
 .item.drop-in .paper{animation:giaDrop .66s cubic-bezier(.2,.72,.26,1) both}
 @media (prefers-reduced-motion:reduce){ .item.drop-in .paper{animation:none} }
+
+/* ---------- cambio de capa ---------- */
+.item{--sh-b:drop-shadow(0 6px 14px rgba(26,25,23,.20)) drop-shadow(0 1px 2px rgba(26,25,23,.10));
+  --sh-l:drop-shadow(0 20px 38px rgba(26,25,23,.34)) drop-shadow(0 3px 9px rgba(26,25,23,.20))}
+#board.pizarra .item{--sh-b:drop-shadow(0 8px 18px rgba(26,25,23,.26)) drop-shadow(0 1px 2px rgba(26,25,23,.14))}
+@keyframes giaLift{
+  0%{transform:translateY(0) scale(1)}
+  38%{transform:translateY(calc(-6px * var(--inv,1))) scale(1.05) rotate(.3deg)}
+  100%{transform:translateY(0) scale(1)}
+}
+@keyframes giaSink{
+  0%{transform:translateY(0) scale(1)}
+  40%{transform:translateY(calc(3px * var(--inv,1))) scale(.978)}
+  100%{transform:translateY(0) scale(1)}
+}
+@keyframes giaLiftShadow{
+  0%,100%{filter:var(--sh-b)}
+  40%{filter:var(--sh-l)}
+}
+.item.lift-up .paper{animation:giaLift .42s cubic-bezier(.2,.8,.24,1) both}
+.item.lift-down .paper{animation:giaSink .36s cubic-bezier(.2,.8,.24,1) both}
+.item.sombra.lift-up{animation:giaLiftShadow .42s ease both}
+@media (prefers-reduced-motion:reduce){
+  .item.lift-up .paper,.item.lift-down .paper,.item.sombra.lift-up{animation:none}
+}
 .item .paper{position:absolute;inset:0;overflow:hidden;background:#fff}
 .item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
   transform-origin:center center;pointer-events:none;-webkit-user-drag:none}
@@ -268,11 +293,23 @@ body.dark #tour .card{background:#1B1A18;color:#EDEAE4}
 body.dark #tour p{color:#A29B91}
 
 #toast{
-  position:fixed;left:50%;bottom:22px;transform:translate(-50%,10px);z-index:90;
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px) scale(.94);z-index:90;
   background:rgba(26,25,23,.92);color:#FCFAF6;font-size:12.5px;padding:8px 14px;border-radius:9px;
-  opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;max-width:70vw;text-align:center;
+  opacity:0;filter:blur(3px);pointer-events:none;max-width:70vw;text-align:center;
+  transition:opacity .2s ease, transform .3s cubic-bezier(.2,.85,.3,1.06), filter .22s ease;
+  will-change:opacity,transform;
 }
-#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.on{opacity:1;transform:translate(-50%,0) scale(1);filter:blur(0)}
+@keyframes giaToastBump{
+  0%{transform:translate(-50%,0) scale(1)}
+  45%{transform:translate(-50%,calc(-1px - 0.5px * var(--inv,1))) scale(1.05)}
+  100%{transform:translate(-50%,0) scale(1)}
+}
+#toast.bump{animation:giaToastBump .28s cubic-bezier(.2,.8,.3,1)}
+@media (prefers-reduced-motion:reduce){
+  #toast{transition:opacity .18s}
+  #toast.bump{animation:none}
+}
 
 /* ---------- drop overlay ---------- */
 #drop{
@@ -567,7 +604,7 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.9</div>
+  <div class="foot">v1.10</div>
 </div>
 
 <div id="ctxMenu">
@@ -686,7 +723,19 @@ const sel = () => byId(selId);
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const hashSeed = s => { let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; };
 
-function toast(msg){ toastEl.textContent = msg; toastEl.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(()=>toastEl.classList.remove("on"), 2200); }
+function toast(msg){
+  const wasOn = toastEl.classList.contains("on");
+  const same = toastEl.textContent === msg;
+  toastEl.textContent = msg;
+  toastEl.classList.add("on");
+  if(wasOn && !same){
+    toastEl.classList.remove("bump");
+    void toastEl.offsetWidth;
+    toastEl.classList.add("bump");
+  }
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>{ toastEl.classList.remove("on"); toastEl.classList.remove("bump"); }, 2200);
+}
 
 /* ============ historial ============ */
 function snapshot(){ return JSON.stringify({ format:doc.format, bg:doc.bg, chaos:doc.chaos, items:doc.items, z:doc.z }); }
@@ -1623,9 +1672,20 @@ panel.addEventListener("click", e => {
   }
 });
 
+function liftFx(el, kind){
+  if(!el) return;
+  el.classList.remove("lift-up", "lift-down");
+  const p = el.querySelector(".paper") || el;
+  void p.offsetWidth;
+  el.classList.add(kind);
+  clearTimeout(el._liftT);
+  el._liftT = setTimeout(()=>{ el.classList.remove("lift-up", "lift-down"); }, 620);
+}
+
 function layer(it, mode){
   if(!it) return;
   pushUndo();
+  let other = null;
   if(mode === "top"){ it.z = ++doc.z; }
   else if(mode === "bottom"){ it.z = Math.min.apply(null, doc.items.map(o => o.z)) - 1; }
   else {
@@ -1633,11 +1693,13 @@ function layer(it, mode){
     const i = sorted.indexOf(it);
     const j = mode === "up" ? i + 1 : i - 1;
     if(j >= 0 && j < sorted.length){
-      const other = sorted[j];
+      other = sorted[j];
       const tmp = it.z; it.z = other.z; other.z = tmp;
     }
   }
   render(); save();
+  liftFx(els.get(it.id), "lift-up");
+  if(other) liftFx(els.get(other.id), "lift-down");
 }
 
 function autoInk(hex){
