@@ -545,64 +545,116 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
   #ctxMenu [data-ctx="paste"]{display:none}
 }
 
-/* ---------- barra superior centrada + ajustes abajo ---------- */
+/* ---------- barra superior centrada ---------- */
 .topbar{justify-content:center}
 .topbar .spacer{display:none}
-#stage{inset:56px 0 var(--panel-h,52px) 0}
+
+/* ---------- dock flotante (estilo Figma) ---------- */
+#dock{
+  position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:62;
+  display:flex;align-items:center;gap:2px;height:50px;padding:0 7px;border-radius:15px;
+  background:rgba(252,250,246,.93);
+  backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 1px 2px rgba(26,25,23,.05),0 10px 30px rgba(26,25,23,.13);
+}
+body.dark #dock{background:rgba(28,27,26,.93);border-color:rgba(255,255,255,.09);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+.dock-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 11px;border-radius:10px;font-size:12.5px;font-weight:500;color:#3A3733;transition:background .14s,color .14s}
+body.dark .dock-btn{color:#E6E1D7}
+.dock-btn:hover{background:rgba(26,25,23,.06)}
+body.dark .dock-btn:hover{background:rgba(255,255,255,.08)}
+.dock-btn.icon{padding:0 9px}
+.dock-btn svg{width:15px;height:15px;opacity:.82;flex:none}
+.dock-btn.primary{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;box-shadow:var(--accent-shadow)}
+.dock-btn.primary svg{opacity:.95}
+.dock-sep{width:1px;height:20px;background:rgba(26,25,23,.12);margin:0 5px}
+body.dark .dock-sep{background:rgba(255,255,255,.14)}
+
+#stage{inset:56px 0 var(--stage-bottom,70px) 0}
 @media (min-width:821px){ #stage{padding-right:0} }
+
+/* ---------- panel de ajustes: sube desde el dock ---------- */
 #panel{
-  position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;z-index:55;
-  border:0;border-top:1px solid rgba(26,25,23,.09);border-radius:16px 16px 0 0;
-  background:rgba(252,250,246,.965);
+  position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(10px) scale(.985);
+  width:min(980px, calc(100vw - 28px));max-height:min(48vh,340px);z-index:58;
+  background:rgba(252,250,246,.97);
   backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
-  box-shadow:0 -10px 30px rgba(26,25,23,.10);
-  padding:0;max-height:none;overflow:visible;
-  transform:translateY(calc(100% - 46px));
-  transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  border:1px solid rgba(255,255,255,.72);border-radius:16px;
+  box-shadow:0 12px 40px rgba(26,25,23,.16);
+  padding:0;overflow:hidden;opacity:0;pointer-events:none;
+  transition:opacity .18s ease,transform .22s cubic-bezier(.3,.9,.3,1);
 }
-body.dark #panel{background:rgba(24,23,22,.97)}
-#panel.open{transform:translateY(0)}
-.p-toggle{
-  display:flex;align-items:center;justify-content:center;gap:8px;height:46px;
-  font-size:12px;font-weight:500;color:#4A453E;cursor:pointer;user-select:none;
-  position:relative;background:none;box-shadow:none;border-radius:0;padding-top:8px;
-}
-.p-toggle::before{
-  content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);
-  width:34px;height:4px;border-radius:2px;background:rgba(26,25,23,.16);
-}
-body.dark .p-toggle{background:none;color:#CFC9BF}
-body.dark .p-toggle::before{background:rgba(255,255,255,.2)}
-.p-toggle span{font-size:11px;color:var(--faint);transition:transform .22s}
-#panel.open .p-toggle span{transform:rotate(180deg)}
-#panel .p-body{display:flex;align-items:flex-start;gap:0;padding:2px 2px 12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+#panel.open{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+body.dark #panel{background:rgba(24,23,22,.975);border-color:rgba(255,255,255,.08)}
+.p-toggle{display:none}
+#panel .p-body{display:flex;align-items:flex-start;gap:0;padding:10px 4px 12px;overflow-x:auto;overflow-y:hidden;max-height:min(48vh,340px)}
 #panel .p-body::-webkit-scrollbar{height:8px}
 #panel .p-body::-webkit-scrollbar-thumb{background:rgba(26,25,23,.14);border-radius:4px}
 #panel .p-body > .p-head{flex:0 0 auto;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;padding:4px 16px 0 18px;min-width:104px}
-#panel .p-body > .sect{flex:0 0 auto;min-width:152px;max-width:230px;border-top:0;border-left:1px solid var(--line);padding:2px 16px 4px}
+#panel .p-body > .sect{flex:0 0 auto;min-width:156px;max-width:236px;border-top:0;border-left:1px solid var(--line);padding:2px 16px 4px}
 #panel .p-body > .sect:first-child{border-left:0}
 #panel .p-body .sect h4{margin:0 0 6px;font-size:10px;color:#6C665D}
 body.dark #panel .p-body .sect h4{color:#A29B91}
 #panel .p-body .hint{display:none}
-#toast{bottom:calc(var(--panel-h,52px) + 16px)}
+#toast{bottom:calc(var(--stage-bottom,70px) + 14px)}
+
+/* ---------- menú radial ---------- */
+#radial{
+  position:fixed;width:420px;height:420px;z-index:70;pointer-events:none;opacity:0;
+  transition:opacity .16s ease;
+}
+#radial.open{opacity:1;pointer-events:auto}
+#radial .r-arc,#radial .r-ring{position:absolute;inset:0}
+#radial button{
+  position:absolute;border-radius:999px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.94);color:#2C2925;
+  box-shadow:0 2px 6px rgba(26,25,23,.10),0 10px 24px rgba(26,25,23,.13);
+  border:1px solid rgba(255,255,255,.85);
+  transform:translate(-50%,-50%) scale(.5);opacity:0;
+  transition:transform .28s cubic-bezier(.2,.9,.25,1),opacity .2s,box-shadow .18s,background .18s;
+}
+body.dark #radial button{background:rgba(38,37,35,.95);color:#EDE9E1;border-color:rgba(255,255,255,.1)}
+#radial.open button{transform:translate(-50%,-50%) scale(1);opacity:1}
+#radial .r-w{width:54px;height:54px}
+#radial .r-w svg{width:20px;height:20px;opacity:.85}
+#radial .r-w:hover{box-shadow:0 4px 10px rgba(26,25,23,.14),0 16px 34px rgba(26,25,23,.18)}
+#radial .r-w.active{background:rgba(255,255,255,1);box-shadow:0 0 0 2px rgba(0,158,240,.35),0 10px 26px rgba(26,25,23,.16)}
+body.dark #radial .r-w.active{background:rgba(48,47,44,.98);box-shadow:0 0 0 2px rgba(0,158,240,.5),0 10px 26px rgba(0,0,0,.5)}
+#radial .r-center{
+  left:210px;top:210px;width:64px;height:64px;
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:transparent;
+  box-shadow:0 3px 10px rgba(0,158,240,.35),0 16px 36px rgba(0,158,240,.32);
+}
+#radial .r-center svg{width:24px;height:24px;opacity:1}
+#radial .r-sw{width:30px;height:30px;border:1px solid rgba(26,25,23,.12)}
+body.dark #radial .r-sw{border-color:rgba(255,255,255,.16)}
+#radial .r-sw.on{box-shadow:0 0 0 2px rgba(0,158,240,.55),0 8px 18px rgba(26,25,23,.16)}
+#radial .r-panel{
+  position:absolute;left:50%;top:calc(210px + 52px);transform:translateX(-50%) translateY(-4px);
+  width:272px;padding:12px 14px;border-radius:14px;
+  background:rgba(255,255,255,.97);border:1px solid rgba(26,25,23,.07);
+  box-shadow:0 2px 8px rgba(26,25,23,.06),0 16px 40px rgba(26,25,23,.16);
+  opacity:0;transition:opacity .18s ease,transform .2s ease;
+}
+body.dark #radial .r-panel{background:rgba(30,29,27,.98);border-color:rgba(255,255,255,.08)}
+#radial.open .r-panel{opacity:1;transform:translateX(-50%)}
+#radial .r-panel h6{margin:0 0 9px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:600}
+#radial .r-panel .rp-row{display:flex;gap:6px;flex-wrap:wrap}
+#radial .r-panel .rp-btn{position:static;transform:none;opacity:1;width:auto;height:30px;padding:0 11px;border-radius:8px;font-size:12px;font-weight:500;
+  background:rgba(26,25,23,.055);color:#2C2925;box-shadow:none;border:0}
+body.dark #radial .r-panel .rp-btn{background:rgba(255,255,255,.09);color:#EDE9E1}
+#radial .r-panel .rp-btn:hover{background:rgba(26,25,23,.1)}
+@media (prefers-reduced-motion:reduce){
+  #radial button,#radial .r-panel{transition:none}
+}
 </style>
 </head>
 <body>
-<svg id="phsprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="ph-upload-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></symbol><symbol id="ph-text-t" viewBox="0 0 256 256"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></symbol><symbol id="ph-shuffle" viewBox="0 0 256 256"><path d="M237.66,178.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L212.69,192H200.94a72.12,72.12,0,0,1-58.59-30.15l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.1,56.1,0,0,0,200.94,176h11.75l-10.35-10.34a8,8,0,0,1,11.32-11.32ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.1,56.1,0,0,1,200.94,80h11.75L202.34,90.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L212.69,64H200.94a72.12,72.12,0,0,0-58.59,30.15l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"/></symbol><symbol id="ph-arrow-u-up-left" viewBox="0 0 256 256"><path d="M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z"/></symbol><symbol id="ph-arrow-u-up-right" viewBox="0 0 256 256"><path d="M170.34,130.34,204.69,96H88a48,48,0,0,0,0,96h88a8,8,0,0,1,0,16H88A64,64,0,0,1,88,80H204.69L170.34,45.66a8,8,0,0,1,11.32-11.32l48,48a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32-11.32Z"/></symbol><symbol id="ph-squares-four" viewBox="0 0 256 256"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/></symbol><symbol id="ph-moon" viewBox="0 0 256 256"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol><symbol id="ph-download-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></symbol><symbol id="ph-images" viewBox="0 0 256 256"><path d="M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,56H216v62.75l-10.07-10.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L72,109.37ZM184,200H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V132l36-36,49.66,49.66a8,8,0,0,0,11.31,0L194.63,120,216,141.38V168ZM160,84a12,12,0,1,1,12,12A12,12,0,0,1,160,84Z"/></symbol><symbol id="ph-sliders-horizontal" viewBox="0 0 256 256"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/></symbol><symbol id="ph-caret-up" viewBox="0 0 256 256"><path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/></symbol><symbol id="ph-arrows-out-simple" viewBox="0 0 256 256"><path d="M216,48V96a8,8,0,0,1-16,0V67.31l-50.34,50.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM106.34,138.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l50.35-50.34a8,8,0,0,0-11.32-11.32Z"/></symbol><symbol id="ph-arrow-clockwise" viewBox="0 0 256 256"><path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/></symbol></svg>
+<svg id="phsprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="ph-upload-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></symbol><symbol id="ph-text-t" viewBox="0 0 256 256"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></symbol><symbol id="ph-shuffle" viewBox="0 0 256 256"><path d="M237.66,178.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L212.69,192H200.94a72.12,72.12,0,0,1-58.59-30.15l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.1,56.1,0,0,0,200.94,176h11.75l-10.35-10.34a8,8,0,0,1,11.32-11.32ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.1,56.1,0,0,1,200.94,80h11.75L202.34,90.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L212.69,64H200.94a72.12,72.12,0,0,0-58.59,30.15l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"/></symbol><symbol id="ph-arrow-u-up-left" viewBox="0 0 256 256"><path d="M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z"/></symbol><symbol id="ph-arrow-u-up-right" viewBox="0 0 256 256"><path d="M170.34,130.34,204.69,96H88a48,48,0,0,0,0,96h88a8,8,0,0,1,0,16H88A64,64,0,0,1,88,80H204.69L170.34,45.66a8,8,0,0,1,11.32-11.32l48,48a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32-11.32Z"/></symbol><symbol id="ph-squares-four" viewBox="0 0 256 256"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/></symbol><symbol id="ph-moon" viewBox="0 0 256 256"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol><symbol id="ph-download-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></symbol><symbol id="ph-images" viewBox="0 0 256 256"><path d="M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,56H216v62.75l-10.07-10.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L72,109.37ZM184,200H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V132l36-36,49.66,49.66a8,8,0,0,0,11.31,0L194.63,120,216,141.38V168ZM160,84a12,12,0,1,1,12,12A12,12,0,0,1,160,84Z"/></symbol><symbol id="ph-sliders-horizontal" viewBox="0 0 256 256"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/></symbol><symbol id="ph-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="ph-stack" viewBox="0 0 256 256"><path d="M12,110.9,128,44l116,66.9a8,8,0,0,1,0,13.9L128,192,12,124.9A8,8,0,0,1,12,110.9Z" opacity=".92"/><path d="M20.5,155.4,128,217.5l107.5-62.1a8,8,0,1,1,8,13.8L135,237.4a15.9,15.9,0,0,1-14,0L12.5,169.2a8,8,0,1,1,8-13.8Z"/></symbol>
+<symbol id="ph-caret-up" viewBox="0 0 256 256"><path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/></symbol><symbol id="ph-arrows-out-simple" viewBox="0 0 256 256"><path d="M216,48V96a8,8,0,0,1-16,0V67.31l-50.34,50.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM106.34,138.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l50.35-50.34a8,8,0,0,0-11.32-11.32Z"/></symbol><symbol id="ph-arrow-clockwise" viewBox="0 0 256 256"><path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/></symbol></svg>
 <header class="topbar">
   <div class="brand"><img class="brand-mark" src="mark.png" alt=""><b>Gia</b><span>vision boards</span></div>
-  <button class="tb-btn" id="btnImport" title="Importar imágenes (o pegá con ⌘V)">
-    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-upload-simple"/></svg>
-    <span>Importar</span>
-  </button>
-  <button class="tb-btn" id="btnText" title="Agregar frase de cartulina">
-    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-text-t"/></svg>
-    <span>Frase</span>
-  </button>
-  <button class="tb-btn" id="btnRandom" title="Aleatorizar el tablero">
-    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-shuffle"/></svg>
-    <span>Aleatorizar</span>
-  </button>
   <div class="tb-sep"></div>
   <button class="tb-btn icon" id="btnUndo" title="Deshacer (⌘Z)">
     <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-arrow-u-up-left"/></svg>
@@ -610,16 +662,12 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
   <button class="tb-btn icon" id="btnRedo" title="Rehacer (⇧⌘Z)">
     <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-arrow-u-up-right"/></svg>
   </button>
-  <div class="spacer"></div>
+  <div class="tb-sep"></div>
   <button class="tb-btn icon" id="btnLinks" title="Sitios de imágenes">
     <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-squares-four"/></svg>
   </button>
   <button class="tb-btn icon" id="btnTheme" title="Modo oscuro">
     <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-moon"/></svg>
-  </button>
-  <button class="tb-primary" id="btnExport">
-    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-download-simple"/></svg>
-    <span>Exportar</span>
   </button>
 </header>
 
@@ -634,7 +682,42 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
   </div>
 </div>
 
+<div id="dock">
+  <button class="dock-btn" id="btnImport" title="Importar imágenes (o pegá con ⌘V)">
+    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-upload-simple"/></svg><span>Importar</span>
+  </button>
+  <button class="dock-btn" id="btnText" title="Agregar frase de cartulina">
+    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-text-t"/></svg><span>Frase</span>
+  </button>
+  <button class="dock-btn" id="btnRandom" title="Aleatorizar el tablero">
+    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-shuffle"/></svg><span>Aleatorizar</span>
+  </button>
+  <button class="dock-btn" id="btnLayers" title="Subir de capa la pieza elegida">
+    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-stack"/></svg><span>Capas</span>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" id="btnGrpModo" title="Modo y formato">Modo</button>
+  <button class="dock-btn" id="btnGrpHoja" title="Hoja y sombra">Hoja</button>
+  <button class="dock-btn" id="btnGrpEstilo" title="Caos, tamaño y espaciado">Estilo</button>
+  <button class="dock-btn icon" id="btnSettings" title="Todos los ajustes">
+    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-sliders-horizontal"/></svg>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn primary" id="btnExport">
+    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-download-simple"/></svg><span>Exportar</span>
+  </button>
+</div>
+
 <aside id="panel"></aside>
+
+<div id="radial" aria-hidden="true">
+  <div class="r-ring"></div>
+  <div class="r-arc"></div>
+  <button class="r-center" data-act="random" title="Aleatorizar">
+    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-shuffle"/></svg>
+  </button>
+  <div class="r-panel"></div>
+</div>
 
 <div class="menu" id="exportMenu">
   <button data-act="pdf">PDF para imprimir <small>alta calidad</small></button>
@@ -658,7 +741,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.19</div>
+  <div class="foot">v1.20</div>
 </div>
 
 <div id="ctxMenu">
@@ -920,6 +1003,7 @@ function layout(){
 }
 
 let newIds = [];
+let forcedStruct = null;
 function render(){
   renderBoard();
   renderPanel();
@@ -1121,8 +1205,9 @@ function syncPanelSpace(){
   const open = panel.classList.contains("open");
   const mnav = document.getElementById("mnav");
   const mh = (mnav && getComputedStyle(mnav).display !== "none") ? mnav.offsetHeight : 0;
-  const h = open ? panel.offsetHeight : 46;
-  document.documentElement.style.setProperty("--panel-h", Math.round(h + mh) + "px");
+  const base = 72 + mh;
+  const h = open ? (Math.min(panel.offsetHeight, window.innerHeight*0.48) + 88 + mh) : base;
+  document.documentElement.style.setProperty("--stage-bottom", Math.round(h) + "px");
   if(typeof renderBoard === "function") renderBoard();
 }
 
@@ -2014,7 +2099,7 @@ function randomize(){
   doc.items.forEach(it => { const g0 = geom(it); before.set(it.id, {cx: it.x*f.w, cy: it.y*f.h, w: g0.w, rot: it.rot}); });
   const imgs = doc.items.filter(it => it.type === "image");
   const texts = doc.items.filter(it => it.type === "text");
-  const forced = new URLSearchParams(location.search).get("struct");
+  const forced = forcedStruct || new URLSearchParams(location.search).get("struct");
   const name = (forced && STRUCT_FN[forced]) ? forced : STRUCTS[Math.floor(Math.random()*STRUCTS.length)];
   const rotMax = 2.5 + doc.chaos*6;
   (STRUCT_FN[name] || structDenso)(imgs, texts, f, rotMax);
@@ -2582,7 +2667,9 @@ function openCtx(x, y){
 }
 board.addEventListener("contextmenu", e => {
   e.preventDefault();
-  openCtx(e.clientX, e.clientY);
+  const el = e.target.closest(".item");
+  if(el && el.dataset.id){ selId = el.dataset.id; render(); }
+  openRadial(e.clientX, e.clientY);
 });
 ctxMenu.addEventListener("click", async e => {
   const b = e.target.closest("button");
@@ -2696,6 +2783,175 @@ render();
 syncPanelSpace();
 if(/[?&]demo/.test(location.search) && !doc.items.length) demo();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { clampAll(); render(); });
+
+/* ============ dock + radial ============ */
+function openGroup(key){
+  if(!panel.classList.contains("open")){ panel.classList.add("open"); document.body.classList.add("popen"); }
+  syncPanelSpace();
+  const body = panel.querySelector(".p-body");
+  if(!body) return;
+  const secs = [].slice.call(body.querySelectorAll(".sect"));
+  const t = secs.find(el => (el.textContent || "").toLowerCase().indexOf(key) === 0);
+  if(t){ body.scrollTo({ left: Math.max(0, t.offsetLeft - 60), behavior: "smooth" }); }
+}
+const btnGrpModo = document.getElementById("btnGrpModo");
+const btnGrpHoja = document.getElementById("btnGrpHoja");
+const btnGrpEstilo = document.getElementById("btnGrpEstilo");
+if(btnGrpModo) btnGrpModo.addEventListener("click", () => openGroup("modo"));
+if(btnGrpHoja) btnGrpHoja.addEventListener("click", () => openGroup("hoja"));
+if(btnGrpEstilo) btnGrpEstilo.addEventListener("click", () => openGroup("caos"));
+const btnSettings = document.getElementById("btnSettings");
+if(btnSettings) btnSettings.addEventListener("click", () => {
+  const open = panel.classList.contains("open");
+  panel.classList.toggle("open", !open);
+  document.body.classList.toggle("popen", !open);
+  syncPanelSpace();
+});
+const btnLayers = document.getElementById("btnLayers");
+if(btnLayers) btnLayers.addEventListener("click", () => {
+  const it = sel();
+  if(!it){ toast("Elegí una pieza para moverla de capa"); return; }
+  layer(it, "up");
+  const sorted = doc.items.slice().sort((a,b) => a.z - b.z);
+  toast("Capa " + (sorted.indexOf(byId(it.id)) + 1) + " de " + sorted.length);
+});
+
+const radial = document.getElementById("radial");
+const rArc = radial.querySelector(".r-arc");
+const rRing = radial.querySelector(".r-ring");
+const rPanel = radial.querySelector(".r-panel");
+const R_C = 210;
+const R_ACTS = [
+  {k:"import", icon:"ph-upload-simple", label:"Importar"},
+  {k:"text", icon:"ph-text-t", label:"Frase"},
+  {k:"layers", icon:"ph-stack", label:"Capas"},
+  {k:"export", icon:"ph-download-simple", label:"Exportar"},
+  {k:"settings", icon:"ph-sliders-horizontal", label:"Ajustes"}
+];
+const R_RING = [
+  {k:"papel", label:"Hoja papel", css:"background:#FFFDF8"},
+  {k:"pizarra", label:"Hoja pizarra", css:"background:#EDE4D5"},
+  {k:"dots", label:"Con puntos", css:"background:#FFFDF8"},
+  {k:"dark", label:"Modo oscuro", css:"background:#1C1B1A"},
+  {k:"shadow", label:"Con sombra", css:"background:#FFFDF8"},
+  {k:"flat", label:"Sin sombra", css:"background:#FFFDF8"}
+];
+function rPolar(r, deg){ const a = deg*Math.PI/180; return [R_C + Math.sin(a)*r, R_C - Math.cos(a)*r]; }
+R_ACTS.forEach((a, i) => {
+  const p = rPolar(102, -76 + i*38);
+  const b = document.createElement("button");
+  b.className = "r-w"; b.dataset.act = a.k; b.dataset.d = i*28;
+  b.title = a.label; b.setAttribute("aria-label", a.label);
+  b.style.left = p[0] + "px"; b.style.top = p[1] + "px";
+  b.style.transitionDelay = (i*28) + "ms";
+  b.innerHTML = '<svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#' + a.icon + '"/></svg>';
+  rArc.appendChild(b);
+});
+R_RING.forEach((a, i) => {
+  const p = rPolar(172, -80 + i*32);
+  const b = document.createElement("button");
+  b.className = "r-sw"; b.dataset.ring = a.k; b.dataset.d = 60 + i*20;
+  b.title = a.label; b.setAttribute("aria-label", a.label);
+  b.style.cssText += "left:" + p[0] + "px;top:" + p[1] + "px;" + a.css;
+  b.style.transitionDelay = (60 + i*20) + "ms";
+  if(a.k === "dots") b.style.backgroundImage = "radial-gradient(rgba(60,45,30,.55) 1px, transparent 1.2px)", b.style.backgroundSize = "5px 5px";
+  rRing.appendChild(b);
+});
+function ringState(){
+  [].slice.call(rRing.children).forEach(b => {
+    const k = b.dataset.ring;
+    let on = false;
+    if(k === "papel") on = doc.bg !== "pizarra";
+    else if(k === "pizarra") on = doc.bg === "pizarra";
+    else if(k === "dots") on = !!doc.dots;
+    else if(k === "dark") on = document.body.classList.contains("dark");
+    else if(k === "shadow") on = doc.items.length ? doc.items.every(i => i.shadow !== false) : true;
+    else if(k === "flat") on = doc.items.length ? doc.items.every(i => i.shadow === false) : false;
+    b.classList.toggle("on", !!on);
+  });
+}
+const R_PANELS = {
+  random: { t:"Aleatorizar", b:'<button class="rp-btn" data-rp="random" data-arg="">Al azar</button><button class="rp-btn" data-rp="random" data-arg="hero">Hero</button><button class="rp-btn" data-rp="random" data-arg="denso">Denso</button><button class="rp-btn" data-rp="random" data-arg="diagonal">Diagonal</button><button class="rp-btn" data-rp="random" data-arg="mosaico">Mosaico</button>' },
+  import: { t:"Importar", b:'<button class="rp-btn" data-rp="file">Elegir archivos</button><button class="rp-btn" data-rp="link">Pegar un link</button>' },
+  text: { t:"Frase", b:'<button class="rp-btn" data-rp="text">Agregar frase</button>' },
+  layers: { t:"Capas", b:'<button class="rp-btn" data-rp="layer" data-arg="up">Subir</button><button class="rp-btn" data-rp="layer" data-arg="down">Bajar</button><button class="rp-btn" data-rp="layer" data-arg="top">Al frente</button><button class="rp-btn" data-rp="layer" data-arg="bottom">Al fondo</button>' },
+  export: { t:"Exportar", b:'<button class="rp-btn" data-rp="pdf">PDF</button><button class="rp-btn" data-rp="png">PNG</button>' },
+  settings: { t:"Ajustes", b:'<button class="rp-btn" data-rp="settings">Abrir ajustes</button>' }
+};
+function setRadialActive(k){
+  radial.dataset.active = k;
+  [].slice.call(rArc.children).forEach(b => b.classList.toggle("active", b.dataset.act === k));
+  const p = R_PANELS[k] || R_PANELS.random;
+  rPanel.innerHTML = '<h6>' + p.t + '</h6><div class="rp-row">' + p.b + '</div>';
+  ringState();
+}
+let radialOpen = false;
+function openRadial(x, y){
+  const W = 420, H = 420;
+  const left = Math.max(6, Math.min(window.innerWidth - W - 6, x - R_C));
+  const top = Math.max(6, Math.min(window.innerHeight - H - 6, y - R_C));
+  radial.style.left = left + "px"; radial.style.top = top + "px";
+  radial.classList.add("open"); radial.setAttribute("aria-hidden", "false");
+  radialOpen = true;
+  setRadialActive("random");
+}
+function closeRadial(){
+  if(!radialOpen) return;
+  radial.classList.remove("open"); radial.setAttribute("aria-hidden", "true");
+  radialOpen = false;
+}
+function applyRing(k){
+  if(k === "papel"){ doc.bg = "papel"; }
+  else if(k === "pizarra"){ doc.bg = "pizarra"; }
+  else if(k === "dots"){ doc.dots = !doc.dots; }
+  else if(k === "dark"){ document.getElementById("btnTheme").click(); }
+  else if(k === "shadow"){ doc.items.forEach(i => { i.shadow = true; }); }
+  else if(k === "flat"){ doc.items.forEach(i => { i.shadow = false; }); }
+  render(); save(); ringState();
+}
+function runRadial(k, arg){
+  if(k === "random"){
+    forcedStruct = arg || null;
+    randomize();
+    if(arg){ toast("Estructura: " + arg); forcedStruct = null; }
+    closeRadial(); return;
+  }
+  if(k === "file"){ fileInput.click(); closeRadial(); return; }
+  if(k === "link"){
+    const u = window.prompt("Pegá el link de la imagen");
+    if(u && /^https?:/i.test(u.trim())) addUrls([u.trim()]);
+    closeRadial(); return;
+  }
+  if(k === "text"){ pushUndo(); const it = addTextItem(); newIds.push(it.id); selId = it.id; render(); save(); closeRadial(); return; }
+  if(k === "layer"){
+    const it = sel();
+    if(!it){ toast("Elegí una pieza para moverla de capa"); closeRadial(); return; }
+    layer(it, arg || "up");
+    const sorted = doc.items.slice().sort((a,b) => a.z - b.z);
+    toast("Capa " + (sorted.indexOf(byId(it.id)) + 1) + " de " + sorted.length);
+    closeRadial(); return;
+  }
+  if(k === "export" || k === "pdf" || k === "png"){ closeRadial(); document.getElementById("btnExport").click(); return; }
+  if(k === "settings"){ closeRadial(); openGroup("modo"); return; }
+}
+radial.addEventListener("click", e => {
+  const sw = e.target.closest(".r-sw");
+  if(sw){ applyRing(sw.dataset.ring); return; }
+  const rp = e.target.closest(".rp-btn");
+  if(rp){ runRadial(rp.dataset.rp, rp.dataset.arg); return; }
+  const w = e.target.closest(".r-w");
+  if(w){ runRadial(w.dataset.act); return; }
+  if(e.target.closest(".r-center")){ runRadial("random"); return; }
+});
+radial.addEventListener("pointerover", e => {
+  const w = e.target.closest(".r-w");
+  if(w) setRadialActive(w.dataset.act);
+});
+document.addEventListener("pointerdown", e => {
+  if(radialOpen && !e.target.closest("#radial")) closeRadial();
+}, true);
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeRadial(); });
+
 window.__gia = { renderCanvas, buildPDFMulti, doc: () => doc, randomize, render, exportPDF, prefs: () => prefs, sheetCfg, sheetPages, applySheet, setMode };
 
 })();
