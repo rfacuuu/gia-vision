@@ -102,7 +102,7 @@ body.dark #empty{color:#8E8880}
 body.dark #empty kbd{background:rgba(255,255,255,.10);color:#C9C3B9}
 
 /* ---------- items ---------- */
-.item{position:absolute;will-change:transform;touch-action:none;transform-origin:center center}
+.item{position:absolute;will-change:transform;touch-action:none;transform-origin:center center;--lift:1;--liftY:0px}
 @keyframes giaDrop{
   0%{opacity:0;transform:translateY(calc(-30px * var(--inv,1))) scale(1.16) rotate(2.2deg);filter:blur(calc(8px * var(--inv,1)))}
   55%{opacity:1;filter:blur(0)}
@@ -116,25 +116,27 @@ body.dark #empty kbd{background:rgba(255,255,255,.10);color:#C9C3B9}
 .item{--sh-b:drop-shadow(0 6px 14px rgba(26,25,23,.20)) drop-shadow(0 1px 2px rgba(26,25,23,.10));
   --sh-l:drop-shadow(0 20px 38px rgba(26,25,23,.34)) drop-shadow(0 3px 9px rgba(26,25,23,.20))}
 #board.pizarra .item{--sh-b:drop-shadow(0 8px 18px rgba(26,25,23,.26)) drop-shadow(0 1px 2px rgba(26,25,23,.14))}
+@property --lift{syntax:"<number>";inherits:false;initial-value:1}
+@property --liftY{syntax:"<length>";inherits:false;initial-value:0px}
 @keyframes giaLift{
-  0%{transform:translateY(0) scale(1)}
-  38%{transform:translateY(calc(-6px * var(--inv,1))) scale(1.05) rotate(.3deg)}
-  100%{transform:translateY(0) scale(1)}
+  0%{--lift:1;--liftY:0px}
+  38%{--lift:1.05;--liftY:calc(-6px * var(--inv,1))}
+  100%{--lift:1;--liftY:0px}
 }
 @keyframes giaSink{
-  0%{transform:translateY(0) scale(1)}
-  40%{transform:translateY(calc(3px * var(--inv,1))) scale(.978)}
-  100%{transform:translateY(0) scale(1)}
+  0%{--lift:1;--liftY:0px}
+  40%{--lift:.978;--liftY:calc(3px * var(--inv,1))}
+  100%{--lift:1;--liftY:0px}
 }
 @keyframes giaLiftShadow{
   0%,100%{filter:var(--sh-b)}
   40%{filter:var(--sh-l)}
 }
-.item.lift-up .paper{animation:giaLift .42s cubic-bezier(.2,.8,.24,1) both}
-.item.lift-down .paper{animation:giaSink .36s cubic-bezier(.2,.8,.24,1) both}
-.item.sombra.lift-up{animation:giaLiftShadow .42s ease both}
+.item.lift-up{animation:giaLift .42s cubic-bezier(.2,.8,.24,1) both}
+.item.lift-down{animation:giaSink .36s cubic-bezier(.2,.8,.24,1) both}
+.item.sombra.lift-up{animation:giaLift .42s cubic-bezier(.2,.8,.24,1) both, giaLiftShadow .42s ease both}
 @media (prefers-reduced-motion:reduce){
-  .item.lift-up .paper,.item.lift-down .paper,.item.sombra.lift-up{animation:none}
+  .item.lift-up,.item.lift-down,.item.sombra.lift-up{animation:none}
 }
 .item .paper{position:absolute;inset:0;overflow:hidden;background:#fff}
 .item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
@@ -604,7 +606,7 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.10</div>
+  <div class="foot">v1.11</div>
 </div>
 
 <div id="ctxMenu">
@@ -952,7 +954,7 @@ function updateEl(el, it){
   el.style.height = g.h + "px";
   el.style.left = (it.x * f.w - g.w/2) + "px";
   el.style.top  = (it.y * f.h - g.h/2) + "px";
-  el.style.transform = "rotate(" + it.rot + "deg)";
+  el.style.transform = "rotate(" + it.rot + "deg) translateY(var(--liftY,0px)) scale(var(--lift,1))";
   el.style.zIndex = it.z;
   el.classList.toggle("sombra", it.shadow !== false);
   el.classList.toggle("sel", it.id === selId);
@@ -1675,8 +1677,7 @@ panel.addEventListener("click", e => {
 function liftFx(el, kind){
   if(!el) return;
   el.classList.remove("lift-up", "lift-down");
-  const p = el.querySelector(".paper") || el;
-  void p.offsetWidth;
+  void el.offsetWidth;
   el.classList.add(kind);
   clearTimeout(el._liftT);
   el._liftT = setTimeout(()=>{ el.classList.remove("lift-up", "lift-down"); }, 620);
