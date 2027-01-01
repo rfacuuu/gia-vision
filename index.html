@@ -676,6 +676,53 @@ body.dark .sheetLbl{color:#8A847A}
 body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
 @media (max-width:820px){ #sheetRow{gap:18px;padding:0 22px} }
 
+
+/* ===== paso mobile: una sola barra abajo + panel tipo hoja ===== */
+@media (max-width:820px){
+  /* la barra de abajo es la del celular, no el dock flotante */
+  #dock{display:none !important}
+  #mnav{z-index:66}
+  body.popen #mnav{display:flex}
+  #mnav button{padding:0 2px}
+  #mnav button span{font-size:9.5px;letter-spacing:.005em}
+
+  /* el panel sube desde la barra, con manija visible para abrir/cerrar */
+  #panel{
+    left:0 !important;right:0 !important;top:auto !important;
+    bottom:calc(58px + env(safe-area-inset-bottom));
+    width:auto !important;max-height:62vh;
+    border-radius:16px 16px 0 0;
+    transform:translateY(calc(100% + 90px));
+    z-index:70;
+    padding:0 0 calc(4px + env(safe-area-inset-bottom));
+    box-shadow:0 -10px 30px rgba(26,25,23,.16);
+  }
+  #panel.open{transform:translateY(0)}
+  #panel .p-toggle{display:flex}
+  #panel .p-body{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:12px 14px;padding:12px 14px 14px;
+  }
+  #panel .p-body .sect.wide{grid-column:span 2}
+  #panel .p-body .sect h4{height:auto;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;margin:0 0 6px}
+  #panel .p-body .sect .chips{flex-wrap:wrap;gap:5px}
+  #panel .p-body .chip{height:30px;font-size:11px;padding:0 9px}
+  #panel .p-body .seg button{height:30px;font-size:11.5px}
+  #panel .p-body .mini{gap:6px;flex-wrap:wrap}
+  #panel .p-body .mini button{height:32px;font-size:11.5px}
+  #panel .p-body .row{flex-wrap:wrap;min-width:0}
+  #panel .p-body .sect input[type=url],#panel .p-body .sect input[type=text]{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+  #panel .p-body .sect textarea{width:100%;max-width:100%;box-sizing:border-box}
+  #panel .p-body .sect{min-width:0}
+  #panel .p-body .sw{width:22px;height:22px}
+  #panel .p-body .swatches{gap:5px}
+  #panel .p-body .fonts button{height:32px;font-size:12.5px}
+  #panel .p-body input[type=range]{height:24px}
+  #toast{z-index:120}
+}
+@media (hover:none){
+  #tip{display:none !important}
+}
 </style>
 </head>
 <body>
@@ -820,7 +867,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.72</div>
+  <div class="foot">v1.73</div>
 </div>
 
 <div id="ctxMenu">
@@ -878,6 +925,10 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
   <button id="mPanel" aria-label="Ajustes">
     <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-sliders-horizontal"/></svg>
     <span>Ajustes</span>
+  </button>
+  <button id="mExport" aria-label="Exportar">
+    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-download-simple"/></svg>
+    <span>Exportar</span>
   </button>
 </nav>
 <input type="file" id="jsonInput" accept="application/json,.json,.gia" hidden>
@@ -1492,7 +1543,7 @@ function syncPanelSpace(){
   const open = panel.classList.contains("open");
   const mnav = document.getElementById("mnav");
   const mh = (mnav && getComputedStyle(mnav).display !== "none") ? mnav.offsetHeight : 0;
-  const base = 72 + mh;
+  const base = mh ? mh + 14 : 72;
   document.documentElement.style.setProperty("--stage-bottom", Math.round(base) + "px");
   const ph = open ? Math.min(panel.offsetHeight, window.innerHeight * 0.48) : 0;
   document.documentElement.style.setProperty("--toast-bottom", Math.round(base + ph + 14) + "px");
@@ -1884,12 +1935,12 @@ document.addEventListener("input", e => {
 const tourEl = document.getElementById("tour");
 function tourSteps(){
   return MOB() ? [
-    {sel:"#board",     t:"Tu tablero",  d:"Acá se arma el collage. Doble toque en una foto para recortarla; con dos dedos la escalás, girás y movés."},
+    {sel:"#board",     t:"Tu tablero",  d:"Acá se arma el collage. Tocá una foto para elegirla y volvé a tocarla para sus ajustes; con dos dedos la escalás, girás y movés."},
     {sel:"#mPhotos",   t:"Fotos",       d:"Sumá imágenes de la galería o la cámara."},
     {sel:"#mText",     t:"Frases",      d:"Frases de cartulina con distintas tipografías y colores."},
     {sel:"#mRandom",   t:"Aleatorio",   d:"Reacomoda todo el tablero, con más o menos caos."},
     {sel:"#mPanel",    t:"Ajustes",     d:"Formato de hoja, bordes y el modo lámina para imprimir y recortar."},
-    {sel:"#btnExport", t:"Exportar",    d:"Sale en PDF para imprimir, en PNG o en un proyecto para volver después."}
+    {sel:"#mExport",   t:"Exportar",    d:"Sale en PDF para imprimir, en PNG o en un proyecto para volver después."}
   ] : [
     {sel:"#board",     t:"Tu tablero",  d:"Acá se arma el collage. Doble clic en una foto para recortarla y arrastrá para moverla."},
     {sel:"#btnImport", t:"Importar",    d:"Sumá imágenes desde archivos, o pegá con ⌘V desde cualquier lado."},
@@ -1936,12 +1987,14 @@ function tourShow(i){
   card.style.width = cw + "px";
   const ch = card.offsetHeight || 150;
   const left = Math.min(Math.max(12, r.left + r.width/2 - cw/2), window.innerWidth - cw - 12);
-  const vhh = window.innerHeight;
+  const mnavEl = document.getElementById("mnav");
+  const barH = (MOB() && mnavEl && getComputedStyle(mnavEl).display !== "none") ? mnavEl.offsetHeight : 0;
+  const vhh = window.innerHeight - barH;
   let top;
-  if(r.height > vhh * 0.5){ top = vhh - ch - 26; }
+  if(r.height > vhh * 0.5){ top = vhh - ch - 18; }
   else {
     top = r.bottom + 14;
-    if(top + ch > vhh - 12) top = Math.max(12, r.top - 14 - ch);
+    if(top + ch > vhh - 10) top = Math.max(12, r.top - 14 - ch);
   }
   card.style.left = left + "px";
   card.style.top = top + "px";
@@ -3025,15 +3078,23 @@ document.getElementById("mText").addEventListener("click", () => document.getEle
 document.getElementById("mRandom").addEventListener("click", () => document.getElementById("btnRandom").click());
 document.getElementById("mPanel").addEventListener("click", () => {
   const p = document.getElementById("panel");
-  p.classList.add("open");
-  document.body.classList.add("popen");
+  if(p.classList.contains("open")){
+    p.classList.remove("open"); document.body.classList.remove("popen");
+    closeGroup(); syncPanelSpace(); return;
+  }
+  p.classList.add("open"); document.body.classList.add("popen");
+  renderPanel(); syncPanelSpace();
+});
+document.getElementById("mExport").addEventListener("click", e => {
+  e.stopPropagation();
+  btnExport.click();
 });
 
 document.addEventListener("pointerdown", e => {
   if(window.innerWidth >= 820) return;
   const p = document.getElementById("panel");
   if(!p.classList.contains("open")) return;
-  if(e.target.closest("#panel") || e.target.closest("#fabAdd")) return;
+  if(e.target.closest("#panel") || e.target.closest("#fabAdd") || e.target.closest("#mnav")) return;
   p.classList.remove("open");
   document.body.classList.remove("popen");
 }, true);
@@ -3057,7 +3118,7 @@ function placeMenuUp(m, btn, gap){
 btnExport.addEventListener("click", e => {
   e.stopPropagation();
   menu.classList.toggle("open");
-  if(menu.classList.contains("open")) placeMenuUp(menu, btnExport, 8);
+  if(menu.classList.contains("open")) placeMenuUp(menu, MOB() ? document.getElementById("mExport") : btnExport, 8);
 });
 document.addEventListener("click", () => menu.classList.remove("open"));
 
@@ -3105,7 +3166,7 @@ const linksPop = document.getElementById("linksPop");
 function openLinks(e){
   if(e) e.stopPropagation();
   if(window.innerWidth < 820){
-    linksPop.style.top = "auto"; linksPop.style.bottom = "0"; linksPop.style.left = "0"; linksPop.style.right = "0";
+    linksPop.style.top = "auto"; linksPop.style.bottom = "calc(58px + env(safe-area-inset-bottom))"; linksPop.style.left = "0"; linksPop.style.right = "0";
     linksPop.style.width = "auto"; linksPop.style.borderRadius = "16px 16px 0 0"; linksPop.style.maxHeight = "72vh";
     linksPop.style.overflowY = "auto";
   } else {
@@ -3280,10 +3341,19 @@ load();
 render();
 syncPanelSpace();
 if(/[?&]demo/.test(location.search) && !doc.items.length) demo();
+if(MOB()){
+  const em = document.getElementById("empty");
+  if(em){
+    const k = em.querySelector(".k"), sb = em.querySelector(".sub");
+    if(k) k.textContent = "Tocá Fotos para sumar imágenes";
+    if(sb) sb.textContent = "Mantené presionada la hoja para más opciones";
+  }
+}
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { clampAll(); render(); });
 
 /* ============ dock + radial ============ */
 function positionPanel(btn){
+  if(MOB()){ panel.style.left = ""; return; }
   const w = panel.offsetWidth || Math.min(780, window.innerWidth - 24);
   const vw = window.innerWidth;
   let cx = vw / 2;
