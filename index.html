@@ -617,7 +617,7 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.16</div>
+  <div class="foot">v1.17</div>
 </div>
 
 <div id="ctxMenu">
@@ -1810,6 +1810,19 @@ function giaTexts(texts, pool, maxOn){
 
 function giaZ(order){ order.forEach(it => { if(it) it.z = ++doc.z; }); }
 
+function giaFitTextEdges(){
+  const f = fmt();
+  doc.items.filter(it => it.type === "text").forEach(t => {
+    const g = textGeom(t);
+    const halfW = (g.w/2)/f.w, halfH = (g.h/2)/f.h;
+    const roomX = Math.min(t.x, 1-t.x), roomY = Math.min(t.y, 1-t.y);
+    let k = 1;
+    if(halfW > roomX-0.012) k = Math.min(k, (roomX-0.012)/Math.max(0.001,halfW));
+    if(halfH > roomY-0.012) k = Math.min(k, (roomY-0.012)/Math.max(0.001,halfH));
+    if(k < 1) t.size = clamp(t.size*k*0.97, 0.012, 0.09);
+  });
+}
+
 function giaFitAll(){
   const f = fmt();
   doc.items.forEach(it => {
@@ -1927,6 +1940,7 @@ function randomize(){
   const name = (forced && STRUCT_FN[forced]) ? forced : STRUCTS[Math.floor(Math.random()*STRUCTS.length)];
   const rotMax = 2.5 + doc.chaos*6;
   (STRUCT_FN[name] || structDenso)(imgs, texts, f, rotMax);
+  giaFitTextEdges();
   giaFitAll();
   clampAll();
   render(); save();
