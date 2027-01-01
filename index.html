@@ -922,7 +922,8 @@ function pct(v){ return Math.round(v*100) + "%"; }
 function renderPanel(){
   const it = sel();
   const body = !it ? panelGlobal() : (it.type === "image" ? panelImage(it) : panelText(it));
-  panel.innerHTML = '<div class="p-toggle">Ajustes <span>⌃</span></div>' + body;
+  const tLabel = it ? (it.type === "image" ? "Foto" : "Frase") : "Ajustes";
+  panel.innerHTML = '<div class="p-toggle">' + tLabel + ' <span>⌃</span></div>' + body;
 }
 
 const MOB = () => window.innerWidth < 820;
