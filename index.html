@@ -691,7 +691,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.41</div>
+  <div class="foot">v1.42</div>
 </div>
 
 <div id="ctxMenu">
@@ -1252,9 +1252,6 @@ function panelGlobal(){
     'style="flex:1;height:32px;border:1px solid var(--line-2);border-radius:8px;padding:0 9px;font:inherit;font-size:12.5px;background:rgba(255,255,255,.6)">' +
     '<button class="chip" data-act="addurl" style="width:auto;padding:0 12px;height:32px">Agregar</button></div></div>' : '') +
   '<div class="sect"><h4>Formato</h4><div class="chips">' + chips + '</div></div>' +
-  '<div class="sect"><h4>Mesa</h4><div class="chips">' +
-    ['papel','madera','liso','granulado','foto'].map(k => '<button class="chip ' + ((doc.desk||"papel")===k?"on":"") + '" data-desk="' + k + '">' + ({papel:"Papel",madera:"Madera",liso:"Liso",granulado:"Granulado",foto:"Foto"}[k]) + '</button>').join("") +
-    '</div><div class="mini" style="margin-top:8px"><button data-act="deskImg">Subir imagen</button></div></div>' +
   '<div class="sect"><h4>Hoja</h4><div class="seg">' +
     '<button class="' + (doc.bg==="papel"?"on":"") + '" data-bg="papel">Papel</button>' +
     '<button class="' + (doc.bg==="pizarra"?"on":"") + '" data-bg="pizarra">Pizarra</button></div>' +
@@ -1262,6 +1259,10 @@ function panelGlobal(){
     '<div class="seg" style="margin-top:6px">' +
     '<button class="' + (doc.dots?"on":"") + '" data-dots="1">Con puntos</button>' +
     '<button class="' + (!doc.dots?"on":"") + '" data-dots="0">Lisa</button></div>') + '</div>' +
+  '<div class="sect wide"><h4>Mesa</h4><div class="chips">' +
+    ['papel','madera','liso','granulado','foto'].map(k => '<button class="chip ' + ((doc.desk||"papel")===k?"on":"") + '" data-desk="' + k + '">' + ({papel:"Papel",madera:"Madera",liso:"Liso",granulado:"Granulado",foto:"Foto"}[k]) + '</button>').join("") +
+    '<button class="chip" data-act="deskImg">Subir imagen</button>' +
+    '</div><p class="hint">Las piezas que sacás de la hoja quedan sobre la mesa. La mesa no se imprime en el PDF.</p></div>' +
   (doc.mode === "sheet" ? sheetSections() :
   '<div class="sect">' + (MOB() ? sw("Sombra en todo","shadow-all",allShadow) :
     '<h4>Sombra en todo</h4><div class="seg">' +
