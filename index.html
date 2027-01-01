@@ -126,6 +126,9 @@ body.dark #empty kbd{background:rgba(255,255,255,.10);color:#C9C3B9}
 .item.cropping .paper{outline:1.5px solid var(--accent);outline-offset:2px}
 .item.cropping img{cursor:grab}
 #board.cropmode{cursor:default}
+#board.sheetmode .item{pointer-events:none}
+#board.sheetmode.guides .item .paper{outline:1px dashed rgba(26,25,23,.22)}
+body.dark #board.sheetmode.guides .item .paper{outline-color:rgba(255,255,255,.26)}
 
 /* ---------- panel ---------- */
 #panel{
@@ -231,8 +234,8 @@ textarea:focus{border-color:rgba(26,25,23,.32)}
 #intro .bfly .w{transform-origin:50% 50%;will-change:transform;animation:giaFlap 2.6s cubic-bezier(.45,.05,.55,.95) infinite}
 #intro .bfly .wl{animation-name:giaFlapL}
 #intro .bfly .wr{animation-name:giaFlapR}
-@keyframes giaFlapL{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(-64deg)}}
-@keyframes giaFlapR{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(64deg)}}
+@keyframes giaFlapL{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(-46deg)}}
+@keyframes giaFlapR{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(46deg)}}
 @media (prefers-reduced-motion: reduce){#intro .bfly .w{animation:none}}
 #intro .bfly .body{position:absolute;inset:0}
 #intro .mark{font-size:64px;font-weight:600;letter-spacing:-.045em;line-height:1;color:var(--ink)}
@@ -404,7 +407,7 @@ body.dark .p-toggle{color:#CFC9BF}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.2</div>
+  <div class="foot">v1.3</div>
 </div>
 
 <div id="ctxMenu">
@@ -469,7 +472,7 @@ const PHRASES = [
 /* ============ estado ============ */
 const LS = "gia.board.v1";
 const LS_PREFS = "gia.prefs.v1";
-let doc = { v:2, format:"a4", bg:"papel", dots:false, pages:1, chaos:0.55, items:[], z:1 };
+let doc = { v:2, format:"a4", bg:"papel", dots:false, pages:1, chaos:0.55, items:[], z:1, mode:"board", sheet:{ cols:3, gap:2.4, size:100, page:0, guides:true } };
 let prefs = { theme:"light", colors:[] };
 let selId = null;
 let scaleK = 1;
@@ -629,6 +632,9 @@ function renderBoard(){
   board.style.height = f.h + "px";
   board.classList.toggle("pizarra", doc.bg === "pizarra");
   board.classList.toggle("dots", !!doc.dots);
+  if(doc.mode === "sheet") applySheet();
+  board.classList.toggle("sheetmode", doc.mode === "sheet");
+  board.classList.toggle("guides", doc.mode === "sheet" && !!sheetCfg().guides);
   layout();
 
   const seen = new Set();
@@ -636,6 +642,8 @@ function renderBoard(){
     seen.add(it.id);
     let el = els.get(it.id);
     if(!el){ el = buildEl(it); els.set(it.id, el); board.appendChild(el); }
+    if(it.hidden){ el.style.display = "none"; return; }
+    el.style.display = "";
     updateEl(el, it);
   });
   [...els.keys()].forEach(id => { if(!seen.has(id)){ els.get(id).remove(); els.delete(id); } });
@@ -737,6 +745,57 @@ function updateEl(el, it){
   });
 }
 
+/* ============ modo lámina ============ */
+function sheetCfg(){
+  if(!doc.sheet) doc.sheet = { cols:3, gap:2.4, size:100, page:0, guides:true };
+  return doc.sheet;
+}
+function sheetGrid(){
+  const f = fmt(), S = sheetCfg();
+  const cols = Math.max(1, Math.min(6, S.cols|0));
+  const gap = (S.gap/100) * f.w;
+  const m = 0.05 * f.w;
+  const cellW = (f.w - m*2 - gap*(cols-1)) / cols;
+  const cellH = cellW * (S.size/100);
+  const rows = Math.max(1, Math.floor((f.h - m*2 + gap) / (cellH + gap)));
+  return { f:f, S:S, cols:cols, gap:gap, m:m, cellW:cellW, cellH:cellH, rows:rows, per:cols*rows };
+}
+function sheetImgs(){ return doc.items.filter(i => i.type === "image"); }
+function sheetPages(){ const g = sheetGrid(); return Math.max(1, Math.ceil(sheetImgs().length / g.per)); }
+function applySheet(){
+  const g = sheetGrid(), S = g.S;
+  const imgs = sheetImgs();
+  const total = Math.max(1, Math.ceil(imgs.length / g.per));
+  S.page = Math.max(0, Math.min(S.page|0, total - 1));
+  doc.items.forEach(it => { it.hidden = true; });
+  imgs.forEach((it, i) => {
+    const pg = Math.floor(i / g.per);
+    if(pg !== S.page) return;
+    const k = i % g.per, col = k % g.cols, row = Math.floor(k / g.cols);
+    it.x = (g.m + col*(g.cellW + g.gap) + g.cellW/2) / g.f.w;
+    it.y = (g.m + row*(g.cellH + g.gap) + g.cellH/2) / g.f.h;
+    it.w = g.cellW / g.f.w;
+    it.h = g.cellH / g.f.h;
+    it.rot = 0; it.tape = false; it.shadow = false; it.frame = "none";
+    it.fitMode = "contain"; it.zoom = 1; it.ox = 0; it.oy = 0;
+    it.hidden = false;
+  });
+}
+function setMode(m){
+  if(m === doc.mode) return;
+  if(m === "sheet"){
+    doc._snap = JSON.parse(JSON.stringify(doc.items));
+    doc.mode = "sheet";
+    selId = null;
+    applySheet();
+  } else {
+    if(doc._snap){ doc.items = doc._snap; doc._snap = null; }
+    doc.mode = "board";
+    doc.items.forEach(it => { it.hidden = false; });
+  }
+  render(); save();
+}
+
 /* ============ panel ============ */
 function pct(v){ return Math.round(v*100) + "%"; }
 
@@ -751,7 +810,10 @@ function panelGlobal(){
     '<button class="chip ' + (doc.format===k?"on":"") + '" data-format="' + k + '">' + FORMATS[k].label + '</button>').join("");
   const allShadow = doc.items.length ? doc.items.every(i => i.shadow !== false) : true;
   return '' +
-  '<div class="p-head"><div class="t">Tablero</div><div class="x" style="opacity:.5">' + doc.items.length + (doc.items.length===1?" elemento":" elementos") + '</div></div>' +
+  '<div class="p-head"><div class="t">' + (doc.mode==="sheet" ? "Lámina" : "Tablero") + '</div><div class="x" style="opacity:.5">' + doc.items.length + (doc.items.length===1?" elemento":" elementos") + '</div></div>' +
+  '<div class="sect"><h4>Modo</h4><div class="seg">' +
+    '<button class="' + (doc.mode==="board"?"on":"") + '" data-mode="board">Tablero</button>' +
+    '<button class="' + (doc.mode==="sheet"?"on":"") + '" data-mode="sheet">Lámina</button></div></div>' +
   '<div class="sect"><h4>Formato</h4><div class="chips">' + chips + '</div></div>' +
   '<div class="sect"><h4>Hoja</h4><div class="seg">' +
     '<button class="' + (doc.bg==="papel"?"on":"") + '" data-bg="papel">Papel</button>' +
@@ -759,6 +821,7 @@ function panelGlobal(){
     '<div class="seg" style="margin-top:6px">' +
     '<button class="' + (doc.dots?"on":"") + '" data-dots="1">Con puntos</button>' +
     '<button class="' + (!doc.dots?"on":"") + '" data-dots="0">Lisa</button></div></div>' +
+  (doc.mode === "sheet" ? sheetSections() :
   '<div class="sect"><h4>Sombra en todo</h4><div class="seg">' +
     '<button class="' + (allShadow?"on":"") + '" data-shadow-all="1">Con sombra</button>' +
     '<button class="' + (!allShadow?"on":"") + '" data-shadow-all="0">Sin sombra</button></div></div>' +
@@ -772,7 +835,26 @@ function panelGlobal(){
     '<input type="range" data-k="size" min="0.4" max="1.8" step="0.01" value="1"></div>' +
   '<div class="sect"><h4>Espaciado <em>100%</em></h4>' +
     '<input type="range" data-k="spread" min="0.4" max="1.7" step="0.01" value="1"></div>' +
-  '<div class="sect"><p class="hint">Pegá con ⌘V, con clic derecho en la hoja, o doble clic para elegir archivos. Doble clic en una foto la recorta. ⌘Z deshace.</p></div>';
+  '<div class="sect"><p class="hint">Pegá con ⌘V, con clic derecho en la hoja, o doble clic para elegir archivos. Doble clic en una foto la recorta. ⌘Z deshace.</p></div>');
+}
+
+function sheetSections(){
+  const S = sheetCfg();
+  const n = sheetPages();
+  return '' +
+  '<div class="sect"><h4>Columnas <em>' + S.cols + '</em></h4><div class="chips">' +
+    [2,3,4,5].map(k => '<button class="chip ' + (S.cols===k?"on":"") + '" data-cols="' + k + '">' + k + '</button>').join("") +
+    '</div></div>' +
+  '<div class="sect"><h4>Separación <em>' + Number(S.gap).toFixed(1) + '%</em></h4>' +
+    '<input type="range" data-k="sgap" min="0" max="8" step="0.2" value="' + S.gap + '"></div>' +
+  '<div class="sect"><h4>Tamaño <em>' + S.size + '%</em></h4>' +
+    '<input type="range" data-k="ssize" min="50" max="130" step="1" value="' + S.size + '"></div>' +
+  '<div class="sect"><h4>Hoja <em>' + (S.page+1) + ' de ' + n + '</em></h4><div class="mini">' +
+    '<button data-page="prev">Anterior</button><button data-page="next">Siguiente</button></div>' +
+    '<div class="seg" style="margin-top:6px">' +
+    '<button class="' + (S.guides?"on":"") + '" data-guides="1">Con guías</button>' +
+    '<button class="' + (!S.guides?"on":"") + '" data-guides="0">Sin guías</button></div>' +
+    '<p class="hint">Cada imagen entra completa en su celda, sin recortar. El PDF sale con una hoja por lámina.</p></div>';
 }
 
 function panelImage(it){
@@ -789,7 +871,7 @@ function panelImage(it){
     '<div class="mini" style="margin-top:6px"><button data-act="cropAll">Aplicar recorte a todas</button></div>' +
     '<p class="hint">Arrastrá la foto dentro del marco para elegir qué parte se ve. Rueda del mouse para acercar.</p></div>' +
   '<div class="sect"><h4>Borde</h4><div class="chips">' +
-    frameBtn("cut","Recorte") + frameBtn("torn","Papel roto") + frameBtn("round","Redondeado") + frameBtn("polaroid","Polaroid") +
+    frameBtn("cut","Recorte") + frameBtn("torn","Roto") + frameBtn("round","Redondeado") + frameBtn("polaroid","Polaroid") +
     frameBtn("vintage","Vintage") + frameBtn("none","Sin borde") +
     '</div></div>' +
   '<div class="sect"><h4>Sombra</h4><div class="seg">' +
@@ -997,6 +1079,8 @@ panel.addEventListener("input", e => {
   const it = sel();
 
   if(k === "chaos"){ doc.chaos = parseFloat(e.target.value); const em = e.target.parentElement.querySelector("em"); if(em) em.textContent = pct(doc.chaos); return; }
+  if(k === "sgap"){ const v = parseFloat(e.target.value); sheetCfg().gap = v; applySheet(); renderBoard(); save(); const em = e.target.parentElement.querySelector("em"); if(em) em.textContent = v.toFixed(1) + "%"; return; }
+  if(k === "ssize"){ const v = parseFloat(e.target.value); sheetCfg().size = v; applySheet(); renderBoard(); save(); const em = e.target.parentElement.querySelector("em"); if(em) em.textContent = Math.round(v) + "%"; return; }
 
   if(k === "text" && it){ it.text = e.target.value; renderBoard(); save(); return; }
 
@@ -1044,6 +1128,10 @@ panel.addEventListener("click", e => {
   const t = e.target.closest("button, .x");
   if(!t) return;
   const d = t.dataset;
+  if(d.mode){ setMode(d.mode); return; }
+  if(d.cols){ sheetCfg().cols = parseInt(d.cols,10) || 3; sheetCfg().page = 0; applySheet(); render(); save(); return; }
+  if(d.page){ const S = sheetCfg(); const n = sheetPages(); S.page = d.page === "next" ? Math.min(n-1, S.page+1) : Math.max(0, S.page-1); applySheet(); render(); save(); return; }
+  if(d.guides){ sheetCfg().guides = d.guides === "1"; render(); save(); return; }
   if(d.format){ pushUndo(); setFormat(d.format); render(); save(); return; }
   if(d.bg){ doc.bg = d.bg; render(); save(); return; }
   if(d.dots){ doc.dots = d.dots === "1"; render(); save(); return; }
@@ -1358,6 +1446,7 @@ function rr(g,x,y,w,h,r){
   else { g.beginPath(); g.rect(x,y,w,h); }
 }
 function drawItem(g, it, W, H, mult){
+  if(it.hidden) return;
   const gg = geom(it);
   const w = gg.w*mult, h = gg.h*mult;
   g.save();
@@ -1369,6 +1458,15 @@ function drawItem(g, it, W, H, mult){
   const clipped = fs.clip === "cut" || fs.clip === "torn";
   const radius = fs.radius*mult;
   const shape = () => { if(clipped) pathFrom(g, pts, -w/2, -h/2, w, h); else rr(g, -w/2, -h/2, w, h, radius); };
+
+  if(doc.mode === "sheet" && sheetCfg().guides){
+    g.save();
+    g.strokeStyle = "rgba(26,25,23,.22)";
+    g.lineWidth = Math.max(1, mult);
+    g.setLineDash([4*mult, 4*mult]);
+    g.strokeRect(-w/2, -h/2, w, h);
+    g.restore();
+  }
 
   g.save();
   shape();
@@ -1519,6 +1617,7 @@ function cropMarks(g, w, h){
 }
 
 async function exportPDF(){
+  if(doc.mode === "sheet") return exportSheetPDF();
   await ensureFonts();
   const f = fmt();
   const pages = doc.pages || 1;
@@ -1544,6 +1643,25 @@ async function exportPDF(){
   const blob = buildPDFMulti(jpegs, pw, ph, tw, th);
   download("gia-" + doc.format + (pages>1 ? "-" + pages + "hojas" : "") + ".pdf", blob);
   toast(pages > 1 ? "PDF de " + pages + " hojas listo" : "PDF listo para imprimir");
+}
+async function exportSheetPDF(){
+  await ensureFonts();
+  const S = sheetCfg();
+  const prev = S.page;
+  const n = sheetPages();
+  const jpegs = [];
+  let iw = 0, ih = 0;
+  for(let p = 0; p < n; p++){
+    S.page = p; applySheet();
+    const c = renderCanvas(Math.min(2.4, 3000 / fmt().w));
+    iw = c.width; ih = c.height;
+    jpegs.push(b64ToBytes(c.toDataURL("image/jpeg", 0.93).split(",")[1]));
+  }
+  S.page = prev; applySheet(); render();
+  const f = fmt();
+  const blob = buildPDFMulti(jpegs, f.wmm*72/25.4, f.hmm*72/25.4, iw, ih);
+  download("gia-lamina-" + n + "hoja" + (n > 1 ? "s" : "") + ".pdf", blob);
+  toast(n > 1 ? "Lámina de " + n + " hojas lista" : "Lámina lista para imprimir");
 }
 async function exportPNG(){
   await ensureFonts();
@@ -1731,7 +1849,7 @@ load();
 render();
 if(/[?&]demo/.test(location.search) && !doc.items.length) demo();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { clampAll(); render(); });
-window.__gia = { renderCanvas, buildPDFMulti, doc: () => doc, randomize, render, exportPDF, prefs: () => prefs };
+window.__gia = { renderCanvas, buildPDFMulti, doc: () => doc, randomize, render, exportPDF, prefs: () => prefs, sheetCfg, sheetPages, applySheet, setMode };
 
 })();
 </script>
