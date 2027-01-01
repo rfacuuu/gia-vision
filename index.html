@@ -626,9 +626,21 @@ body.dark #radial .r-w.active{background:rgba(48,47,44,.98);box-shadow:0 0 0 2px
   box-shadow:0 3px 10px rgba(0,158,240,.35),0 16px 36px rgba(0,158,240,.32);
 }
 #radial .r-center svg{width:24px;height:24px;opacity:1}
-#radial .r-sw{width:32px;height:32px;border:1px solid rgba(26,25,23,.14);box-shadow:0 1px 3px rgba(26,25,23,.10),0 8px 18px rgba(26,25,23,.10)}
-body.dark #radial .r-sw{border-color:rgba(255,255,255,.16)}
-#radial .r-sw.on{box-shadow:0 0 0 2px rgba(0,158,240,.55),0 8px 18px rgba(26,25,23,.16)}
+#radial .r-sw{width:42px;height:42px;padding:0;overflow:hidden;border:1px solid rgba(26,25,23,.18);
+  box-shadow:0 2px 6px rgba(26,25,23,.14),0 10px 22px rgba(26,25,23,.13)}
+#radial .r-sw:hover{box-shadow:0 0 0 2px rgba(0,158,240,.5),0 12px 26px rgba(26,25,23,.18)}
+body.dark #radial .r-sw{border-color:rgba(255,255,255,.22)}
+#radial .r-sw.on{box-shadow:0 0 0 2px rgba(0,158,240,.6),0 10px 24px rgba(26,25,23,.18)}
+#radial .r-sw .sw-fill{position:absolute;inset:0;border-radius:999px}
+#radial .r-sw .sw-card{position:absolute;left:50%;top:50%;width:17px;height:17px;border-radius:4px;background:#fff;transform:translate(-50%,-50%)}
+#radial .r-sw .sw-card.sh{box-shadow:0 4px 7px rgba(26,25,23,.55),0 1px 2px rgba(26,25,23,.3)}
+#radial .r-sw .sw-card.fl{border:1px solid rgba(26,25,23,.28)}
+#radial .r-sw .sw-card.fl::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:1px;background:rgba(26,25,23,.45);transform:translate(-50%,-50%) rotate(-45deg)}
+#radial .r-hint{position:absolute;left:50%;top:356px;transform:translateX(-50%) translateY(3px);
+  font:600 11px/1 var(--ui,Inter,system-ui,sans-serif);letter-spacing:.01em;color:#fff;
+  background:rgba(26,25,23,.88);padding:6px 11px;border-radius:999px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .14s ease,transform .14s ease}
+#radial .r-hint.on{opacity:1;transform:translateX(-50%)}
 #radial .r-panel{
   position:absolute;left:50%;top:calc(210px + 52px);transform:translateX(-50%) translateY(-4px);
   width:272px;padding:12px 14px;border-radius:14px;
@@ -717,6 +729,7 @@ body.dark #radial .r-panel .rp-btn{background:rgba(255,255,255,.09);color:#EDE9E
     <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-shuffle"/></svg>
   </button>
   <div class="r-panel"></div>
+  <div class="r-hint" role="status" aria-live="polite"></div>
 </div>
 
 <div class="menu" id="exportMenu">
@@ -741,7 +754,7 @@ body.dark #radial .r-panel .rp-btn{background:rgba(255,255,255,.09);color:#EDE9E
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.22</div>
+  <div class="foot">v1.23</div>
 </div>
 
 <div id="ctxMenu">
@@ -2829,13 +2842,16 @@ const R_ACTS = [
   {k:"settings", icon:"ph-sliders-horizontal", label:"Ajustes"}
 ];
 const R_RING = [
-  {k:"papel", label:"Hoja papel", css:"background:#FFFDF8"},
-  {k:"pizarra", label:"Hoja pizarra", css:"background:#EDE4D5"},
-  {k:"dots", label:"Con puntos", css:"background:#FFFDF8"},
-  {k:"dark", label:"Modo oscuro", css:"background:#1C1B1A"},
-  {k:"shadow", label:"Con sombra", css:"background:#FFFDF8"},
-  {k:"flat", label:"Sin sombra", css:"background:#FFFDF8"}
+  {k:"papel",   label:"Hoja papel",   fill:"#FCFAF6"},
+  {k:"pizarra", label:"Hoja pizarra", fill:"#EDE4D5", tex:"linear-gradient(135deg,rgba(26,25,23,.07) 0 1px,transparent 1px 4px)"},
+  {k:"dots",    label:"Con puntos",   fill:"#FCFAF6", tex:"radial-gradient(rgba(60,45,30,.6) 1.2px,transparent 1.4px)"},
+  {k:"dark",    label:"Modo oscuro",  fill:"#1C1B1A"},
+  {k:"shadow",  label:"Con sombra",   fill:"#FCFAF6", card:"sh"},
+  {k:"flat",    label:"Sin sombra",   fill:"#FCFAF6", card:"fl"}
 ];
+const rHint = radial.querySelector(".r-hint");
+function rHintShow(t){ if(!rHint) return; rHint.textContent = t; rHint.classList.add("on"); }
+function rHintHide(){ if(rHint) rHint.classList.remove("on"); }
 function rPolar(r, deg){ const a = deg*Math.PI/180; return [R_C + Math.sin(a)*r, R_C - Math.cos(a)*r]; }
 R_ACTS.forEach((a, i) => {
   const p = rPolar(96, -74 + i*37);
@@ -2852,11 +2868,17 @@ R_RING.forEach((a, i) => {
   const b = document.createElement("button");
   b.className = "r-sw"; b.dataset.ring = a.k; b.dataset.d = 60 + i*20;
   b.title = a.label; b.setAttribute("aria-label", a.label);
-  b.style.cssText += "left:" + p[0] + "px;top:" + p[1] + "px;" + a.css;
+  b.style.left = p[0] + "px"; b.style.top = p[1] + "px";
   b.style.transitionDelay = (60 + i*20) + "ms";
-  if(a.k === "shadow") b.style.boxShadow = "0 0 0 3px rgba(26,25,23,.10),0 8px 18px rgba(26,25,23,.14)";
-  if(a.k === "flat") b.style.backgroundImage = "linear-gradient(135deg, transparent 46%, rgba(26,25,23,.35) 46%, rgba(26,25,23,.35) 54%, transparent 54%)";
-  if(a.k === "dots") b.style.backgroundImage = "radial-gradient(rgba(60,45,30,.55) 1px, transparent 1.2px)", b.style.backgroundSize = "5px 5px";
+  const f = document.createElement("span");
+  f.className = "sw-fill"; f.style.background = a.fill;
+  if(a.tex){ f.style.backgroundImage = a.tex; if(a.k === "dots") f.style.backgroundSize = "6px 6px"; }
+  b.appendChild(f);
+  if(a.card){ const c = document.createElement("span"); c.className = "sw-card " + a.card; b.appendChild(c); }
+  b.addEventListener("mouseenter", () => rHintShow(a.label));
+  b.addEventListener("focus", () => rHintShow(a.label));
+  b.addEventListener("mouseleave", rHintHide);
+  b.addEventListener("blur", rHintHide);
   rRing.appendChild(b);
 });
 function ringState(){
