@@ -820,7 +820,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.71</div>
+  <div class="foot">v1.72</div>
 </div>
 
 <div id="ctxMenu">
@@ -1133,6 +1133,11 @@ function syncAddCell(){
   const fits = r.width > 0 && r.left >= sr.left - 1 && r.right <= sr.right + 1;
   cell.style.visibility = fits ? "" : "hidden";
 }
+stage.addEventListener("scroll", () => {
+  if(syncAddCell._q) return;
+  syncAddCell._q = true;
+  requestAnimationFrame(() => { syncAddCell._q = false; syncAddCell(); });
+}, { passive: true });
 const btnAddSheet = document.getElementById("btnAddSheet");
 if(btnAddSheet) btnAddSheet.addEventListener("click", ev => { ev.stopPropagation(); addSheet(); });
 
