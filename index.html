@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gia — vision boards</title>
 <meta name="description" content="Gia: tablero de vision board. Pegá imágenes, recortalas, sumá frases de cartulina y exportá en PDF o JSON.">
-<link rel="icon" type="image/png" href="mark.png">
-<link rel="apple-touch-icon" href="mark-180.png">
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="mark-32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="mark-16.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="mark-192.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="mark-180.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Archivo+Black&family=Bebas+Neue&family=Caveat:wght@500;700&family=Space+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
@@ -301,6 +304,8 @@ textarea:focus{border-color:rgba(26,25,23,.32)}
   padding:7px 9px;border-radius:7px;font-size:12.5px;text-align:left;color:#2C2925;
 }
 .menu button:hover{background:rgba(26,25,23,.06)}
+.menu .menu-t{margin:2px 2px 6px;padding:0 7px;font-size:11px;letter-spacing:.01em;color:#8A8478}
+body.dark .menu .menu-t{color:#9A948A}
 .menu button small{color:var(--faint);font-size:11px}
 .menu .sep{height:1px;background:var(--line);margin:4px 6px}
 
@@ -572,14 +577,14 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
 /* ---------- dock flotante (estilo Figma) ---------- */
 #dock{
   position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:62;
-  display:flex;align-items:center;gap:2px;height:50px;padding:0 7px;border-radius:15px;
+  display:flex;align-items:center;gap:2px;height:auto;min-height:50px;padding:7px;border-radius:15px;
   background:rgba(252,250,246,.93);
   backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);
   border:1px solid rgba(255,255,255,.75);
   box-shadow:0 1px 2px rgba(26,25,23,.05),0 10px 30px rgba(26,25,23,.13);
 }
 body.dark #dock{background:rgba(28,27,26,.93);border-color:rgba(255,255,255,.09);box-shadow:0 12px 34px rgba(0,0,0,.5)}
-.dock-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 11px;border-radius:10px;font-size:12.5px;font-weight:500;color:#3A3733;transition:background .14s,color .14s}
+.dock-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;flex:none;padding:0 11px;border-radius:10px;font-size:12.5px;font-weight:500;color:#3A3733;transition:background .14s,color .14s}
 body.dark .dock-btn{color:#E6E1D7}
 .dock-btn:hover{background:rgba(26,25,23,.06)}
 body.dark .dock-btn:hover{background:rgba(255,255,255,.08)}
@@ -587,7 +592,7 @@ body.dark .dock-btn:hover{background:rgba(255,255,255,.08)}
 .dock-btn.on{background:rgba(26,25,23,.07)}
 body.dark .dock-btn.on{background:rgba(255,255,255,.1)}
 .dock-btn svg{width:15px;height:15px;opacity:.82;flex:none}
-.dock-btn.primary{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;box-shadow:var(--accent-shadow)}
+.dock-btn.primary{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;box-shadow:var(--accent-shadow);align-self:center}
 .dock-btn.primary svg{opacity:.95}
 .dock-sep{width:1px;height:20px;background:rgba(26,25,23,.12);margin:0 5px}
 body.dark .dock-sep{background:rgba(255,255,255,.14)}
@@ -643,6 +648,9 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
   <button class="tb-btn icon" id="btnLinks" title="Sitios de imágenes">
     <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-squares-four"/></svg>
   </button>
+  <button class="tb-btn icon" id="btnReset" title="Empezar de cero">
+    <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-arrow-clockwise"/></svg>
+  </button>
   <button class="tb-btn icon" id="btnTheme" title="Modo oscuro">
     <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-moon"/></svg>
   </button>
@@ -682,6 +690,12 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
   </button>
 </div>
 
+<div class="menu" id="resetMenu">
+  <p class="menu-t">¿Empezar de cero?</p>
+  <button data-act="resetGo">Borrar todo</button>
+  <button data-act="resetCancel">Cancelar</button>
+</div>
+
 <aside id="panel"></aside>
 
 <div class="menu" id="exportMenu">
@@ -706,7 +720,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.47</div>
+  <div class="foot">v1.48</div>
 </div>
 
 <div id="ctxMenu">
@@ -825,6 +839,12 @@ const sel = () => byId(selId);
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const hashSeed = s => { let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; };
 
+function doReset(){
+  pushUndo();
+  doc = { v:2, format:"a4", bg:"papel", desk:"papel", deskImg:null, dots:false, pages:1, chaos:0.55, items:[], z:1, mode:"board", sheet:{ cols:3, gap:2.4, size:100, page:0, guides:true } };
+  selId = null; cropId = null; resetArm = false;
+  applyDesk(); render(); save(); toast("Tablero en cero");
+}
 function toast(msg){
   const wasOn = toastEl.classList.contains("on");
   const same = toastEl.textContent === msg;
@@ -1182,7 +1202,7 @@ function syncPanelSpace(){
 
 let panelGroup = null;
 const P_GROUPS = {
-  modo:   ["Modo","Formato","Mesa","Hoja","Sombra en todo","Sombra","Resetear"],
+  modo:   ["Modo","Formato","Mesa","Hoja","Sombra en todo","Sombra"],
   hoja:   ["Páginas al imprimir","Tamaño","Espaciado"],
   estilo: ["Tipografía","Papel","Color de letra","Borde","Cinta","Recorte","Giro","Ancho"],
   capas:  ["Capas"]
@@ -1285,10 +1305,6 @@ function panelGlobal(){
     '<h4>Sombra en todo</h4><div class="seg">' +
     '<button class="' + (allShadow?"on":"") + '" data-shadow-all="1">Con sombra</button>' +
     '<button class="' + (!allShadow?"on":"") + '" data-shadow-all="0">Sin sombra</button></div>') + '</div>' +
-  '<div class="sect wide"><h4>Resetear</h4>' + (resetArm
-    ? '<div class="mini"><button data-act="resetCancel">Cancelar</button><button data-act="resetGo" class="danger">Sí, borrar todo</button></div>' +
-      '<p class="hint">Se borran las piezas y vuelve el formato A4 con fondo Papel.</p>'
-    : '<div class="mini"><button data-act="resetAsk" class="danger">Resetear todo</button></div>') + '</div>' +
   '<div class="sect"><h4>Páginas al imprimir <em>' + (doc.pages>1 ? doc.pages + " hojas" : "1 hoja") + '</em></h4>' +
     '<div class="chips">' +
     [1,2,4,6].map(n => '<button class="chip ' + (doc.pages===n?"on":"") + '" data-pages="' + n + '">' + (n===1?"1":n===2?"1x2":n===4?"2x2":"2x3") + '</button>').join("") +
@@ -1847,15 +1863,6 @@ panel.addEventListener("click", e => {
     if(d.act === "fit"){ if(it && it.type==="image"){ it.zoom = 1; it.ox = 0; it.oy = 0; render(); save(); } return; }
     if(d.act === "natural"){ if(it && it.type==="image" && it.baseW){ it.w = it.baseW; it.h = it.baseH; it.zoom = 1; it.ox = 0; it.oy = 0; render(); save(); } return; }
     if(d.act === "cropAll"){ cropAll(); return; }
-    if(d.act === "resetAsk"){ resetArm = true; renderPanel(); return; }
-    if(d.act === "resetCancel"){ resetArm = false; renderPanel(); return; }
-    if(d.act === "resetGo"){
-      pushUndo();
-      doc = { v:2, format:"a4", bg:"papel", desk:"papel", deskImg:null, dots:false, pages:1, chaos:0.55, items:[], z:1, mode:"board", sheet:{ cols:3, gap:2.4, size:100, page:0, guides:true } };
-      selId = null; cropId = null; resetArm = false;
-      applyDesk(); render(); save(); toast("Tablero en cero");
-      return;
-    }
     if(d.act === "toSheet"){
       const t = sel();
       if(t){ t.out = false; t.x = clamp(t.x, 0.08, 0.92); t.y = clamp(t.y, 0.08, 0.92); clampAll(); render(); save(); toast("Volvió a la hoja"); }
@@ -2682,6 +2689,24 @@ btnExport.addEventListener("click", e => {
   menu.classList.toggle("open");
 });
 document.addEventListener("click", () => menu.classList.remove("open"));
+
+const resetMenu = document.getElementById("resetMenu");
+const btnReset = document.getElementById("btnReset");
+btnReset.addEventListener("click", e => {
+  e.stopPropagation();
+  const r = btnReset.getBoundingClientRect();
+  resetMenu.style.top = (r.bottom + 8) + "px";
+  resetMenu.style.left = Math.max(12, Math.min(window.innerWidth - 220, r.left - 140)) + "px";
+  resetMenu.classList.toggle("open");
+});
+document.addEventListener("click", () => resetMenu.classList.remove("open"));
+resetMenu.addEventListener("click", e => {
+  e.stopPropagation();
+  const b = e.target.closest("button");
+  if(!b) return;
+  resetMenu.classList.remove("open");
+  if(b.dataset.act === "resetGo") doReset();
+});
 menu.addEventListener("click", e => {
   e.stopPropagation();
   const b = e.target.closest("button");
