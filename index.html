@@ -601,52 +601,6 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
 @media (max-width:820px){ #panel{width:calc(100vw - 16px)} #panel .p-body{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding:14px} #panel .p-body .sect.wide{grid-column:span 2} }
 #toast{bottom:calc(var(--stage-bottom,70px) + 14px)}
 
-/* ---------- menú radial ---------- */
-#rscrim{position:fixed;inset:0;z-index:69;opacity:0;pointer-events:none;transition:opacity .18s ease;background:transparent}
-#rscrim.on{opacity:1;pointer-events:auto}
-body.dark #rscrim{background:transparent}
-#radial{position:fixed;width:640px;height:660px;z-index:70;pointer-events:none;opacity:0;transition:opacity .16s ease}
-#radial::before{content:"";position:absolute;left:320px;top:300px;width:420px;height:420px;transform:translate(-50%,-50%);
-  border-radius:999px;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(24,22,20,.16),rgba(24,22,20,.07) 58%,rgba(24,22,20,0) 100%)}
-#radial.open{opacity:1;pointer-events:auto}
-#radial .r-wedge,#radial .r-ring{position:absolute;inset:0;width:100%;height:100%}
-#radial .r-wedge{pointer-events:none}
-#radial .r-it{position:absolute;width:52px;height:52px;border-radius:14px;background:#fff;color:#2C2925;
-  display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);
-  box-shadow:0 2px 3px rgba(24,22,20,.14),0 12px 22px -8px rgba(24,22,20,.42);
-  transition:background .16s,color .16s,box-shadow .16s}
-#radial .r-it svg{width:22px;height:22px;opacity:.8}
-#radial .r-it:hover{box-shadow:0 3px 5px rgba(24,22,20,.16),0 16px 28px -8px rgba(24,22,20,.5)}
-#radial .r-it.on{background:linear-gradient(180deg,#5BDDFF,#00A6E8);color:#fff;
-  box-shadow:0 3px 6px rgba(0,120,170,.22),0 14px 26px -8px rgba(0,110,160,.45)}
-#radial .r-it.on svg{opacity:1}
-body.dark #radial .r-it{background:#262523;color:#EDE9E1}
-body.dark #radial .r-it.on{background:linear-gradient(180deg,#5BDDFF,#00A6E8);color:#fff}
-#radial .r-lb{position:absolute;height:26px;display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;
-  background:#fff;border:1px solid rgba(26,25,23,.07);color:#4A453E;
-  font-size:11.5px;font-weight:500;line-height:1;white-space:nowrap;pointer-events:none;
-  box-shadow:0 2px 3px rgba(24,22,20,.10),0 10px 18px -8px rgba(24,22,20,.34)}
-#radial .r-lb.top{transform:translate(-50%,-100%)}
-#radial .r-lb.bot{transform:translate(-50%,0)}
-#radial .r-lb.right{transform:translate(0,-50%)}
-#radial .r-lb.left{transform:translate(-100%,-50%)}
-#radial .r-lb.on{background:linear-gradient(180deg,#5BDDFF,#00A6E8);color:#fff;border-color:transparent;
-  box-shadow:0 2px 4px rgba(0,120,170,.2),0 10px 18px -8px rgba(0,110,160,.42)}
-body.dark #radial .r-lb{background:#262523;color:#DCD6CC;border-color:rgba(255,255,255,.08)}
-#radial .r-center{position:absolute;left:320px;top:300px;width:96px;height:96px;border-radius:999px;
-  background:rgba(255,255,255,.62);border:2px solid var(--accent);transform:translate(-50%,-50%);
-  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
-  box-shadow:0 3px 6px rgba(24,22,20,.12),0 16px 30px -10px rgba(24,22,20,.45)}
-#radial .r-center:hover{background:rgba(255,255,255,.78);box-shadow:0 3px 8px rgba(0,120,170,.18),0 18px 32px -10px rgba(24,22,20,.5)}
-#radial .r-tip{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);height:30px;display:flex;align-items:center;
-  padding:0 14px;border-radius:999px;background:#fff;border:1px solid rgba(26,25,23,.07);color:#3A3733;
-  font-size:11.5px;font-weight:500;line-height:1;white-space:nowrap;box-shadow:0 1px 2px rgba(26,25,23,.05)}
-body.dark #radial .r-tip{background:#262523;color:#DCD6CC;border-color:rgba(255,255,255,.08)}
-@media (prefers-reduced-motion:reduce){
-  #radial .r-it,#radial .r-tip,#radial .r-lb{transition:none}
-}
-
 </style>
 </head>
 <body>
@@ -710,14 +664,6 @@ body.dark #radial .r-tip{background:#262523;color:#DCD6CC;border-color:rgba(255,
 
 <aside id="panel"></aside>
 
-<div id="rscrim"></div>
-<div id="radial" aria-hidden="true">
-  <svg class="r-wedge" viewBox="0 0 640 660" aria-hidden="true"><polygon points="" fill="rgba(0,166,232,.17)"/></svg>
-  <div class="r-ring"></div>
-  <button class="r-center" data-act="settings" aria-label="Ajustes" title="Ajustes"></button>
-  <div class="r-tip">Aleatorizar</div>
-</div>
-
 <div class="menu" id="exportMenu">
   <button data-act="pdf">PDF para imprimir <small>alta calidad</small></button>
   <button data-act="png">Imagen PNG <small>2×</small></button>
@@ -740,7 +686,7 @@ body.dark #radial .r-tip{background:#262523;color:#DCD6CC;border-color:rgba(255,
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.35</div>
+  <div class="foot">v1.36</div>
 </div>
 
 <div id="ctxMenu">
@@ -2702,10 +2648,9 @@ function openCtx(x, y){
 }
 board.addEventListener("contextmenu", e => {
   e.preventDefault();
-  if(radialOpen){ closeRadial(); return; }
   const el = e.target.closest(".item");
   if(el && el.dataset.id){ selId = el.dataset.id; render(); }
-  openRadial(e.clientX, e.clientY);
+  openCtx(e.clientX, e.clientY);
 });
 ctxMenu.addEventListener("click", async e => {
   const b = e.target.closest("button");
@@ -2869,186 +2814,6 @@ if(btnSettings) btnSettings.addEventListener("click", () => {
 });
 const btnLayers = document.getElementById("btnLayers");
 if(btnLayers) btnLayers.addEventListener("click", () => openGroup("capas", btnLayers));
-
-const radial = document.getElementById("radial");
-const rRing = radial.querySelector(".r-ring");
-const rWedge = radial.querySelector(".r-wedge polygon");
-const rTip = radial.querySelector(".r-tip");
-const CX = 320, CY = 300, R_RING = 108;
-const R_ITEMS = [
-  {k:"import",  label:"Importar",    icon:"ph-upload-simple",      deg:0},
-  {k:"text",    label:"Frase",       icon:"ph-text-t",             deg:45},
-  {k:"random",  label:"Aleatorizar", icon:"ph-shuffle",            deg:90},
-  {k:"layers",  label:"Capas",       icon:"ph-stack",              deg:135},
-  {k:"export",  label:"Exportar",    icon:"ph-download-simple",    deg:180},
-  {k:"modo",    label:"Modo",        icon:"ph-squares-four",       deg:225},
-  {k:"hoja",    label:"Hoja",        icon:"sheet",                 deg:270},
-  {k:"estilo",  label:"Estilo",      icon:"ph-sliders-horizontal", deg:315}
-];
-const RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const R_ANIMS = new Map();
-const R_TEMPO = { dur: 430, ease: "cubic-bezier(.22,.61,.36,1)" };
-let radialSel = "random";
-const rRad = d => d * Math.PI / 180;
-const rPos = (deg, r) => [CX + Math.sin(rRad(deg)) * r, CY - Math.cos(rRad(deg)) * r];
-function rRest(el, r, deg){
-  el.style.left = CX + "px"; el.style.top = CY + "px";
-  el.style.transform = "translate(-50%,-50%) rotate(" + deg + "deg) translateY(" + (-r) + "px) rotate(" + (-deg) + "deg)";
-  el.dataset.r = r; el.dataset.deg = deg;
-}
-R_ITEMS.forEach(it => {
-  const [x, y] = rPos(it.deg, R_RING);
-  const b = document.createElement("button");
-  b.className = "r-it"; b.dataset.act = it.k;
-  b.title = it.label; b.setAttribute("aria-label", it.label);
-  rRest(b, R_RING, it.deg);
-  b.innerHTML = it.icon === "sheet"
-    ? '<svg viewBox="0 0 256 256" aria-hidden="true"><rect x="66" y="34" width="124" height="188" rx="16" fill="none" stroke="currentColor" stroke-width="15"/></svg>'
-    : '<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#' + it.icon + '"/></svg>';
-  b.addEventListener("mouseenter", () => setRadialActive(it.k));
-  b.addEventListener("focus", () => setRadialActive(it.k));
-  rRing.appendChild(b);
-  const lb = document.createElement("span");
-  lb.className = "r-lb"; lb.dataset.act = it.k; lb.textContent = it.label;
-  const dx = Math.sin(rRad(it.deg)), dy = -Math.cos(rRad(it.deg));
-  if(Math.abs(dx) < .2){ lb.classList.add(dy < 0 ? "top" : "bot"); lb.style.left = x + "px"; lb.style.top = (y + (dy < 0 ? -30 : 30)) + "px"; }
-  else if(dx > 0){ lb.classList.add("right"); lb.style.left = (x + 30) + "px"; lb.style.top = y + "px"; }
-  else { lb.classList.add("left"); lb.style.left = (x - 30) + "px"; lb.style.top = y + "px"; }
-  rRing.appendChild(lb);
-});
-function setRadialActive(k){
-  const it = R_ITEMS.find(x => x.k === k) || R_ITEMS[2];
-  radialSel = it.k;
-  [].slice.call(rRing.children).forEach(el => el.classList.toggle("on", el.dataset.act === it.k));
-  const [x, y] = rPos(it.deg, R_RING);
-  const dx = Math.sin(rRad(it.deg)), dy = -Math.cos(rRad(it.deg));
-  const px = Math.cos(rRad(it.deg)), py = Math.sin(rRad(it.deg));
-  const bx = x - dx * 22, by = y - dy * 22, w = 13;
-  const tipX = CX + dx * 54, tipY = CY + dy * 54;
-  const pts = [[bx + px*w, by + py*w], [bx - px*w, by - py*w], [tipX, tipY]]
-    .map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ");
-  rWedge.setAttribute("points", pts);
-  if(rTip) rTip.textContent = it.label;
-}
-function rSweep(el, opts){
-  if(!el || RM) return;
-  const r = parseFloat(el.dataset.r || 0), deg = parseFloat(el.dataset.deg || 0);
-  const a0 = opts.from, r0 = r * (opts.startR === undefined ? .45 : opts.startR);
-  const kf = [
-    { transform: "translate(-50%,-50%) rotate(" + a0 + "deg) translateY(" + (-r0) + "px) rotate(" + (-a0) + "deg) scale(.7)", opacity: 0 },
-    { transform: "translate(-50%,-50%) rotate(" + deg + "deg) translateY(" + (-r) + "px) rotate(" + (-deg) + "deg) scale(1)", opacity: 1 }
-  ];
-  const an = el.animate(kf, { duration: R_TEMPO.dur, easing: R_TEMPO.ease, fill: "forwards" });
-  R_ANIMS.set(el, an);
-}
-function rPlayOpen(){
-  R_ANIMS.forEach(a => { try{ a.cancel(); }catch(e){} });
-  R_ANIMS.clear();
-  if(RM) return;
-  const c = radial.querySelector(".r-center");
-  if(c){
-    const an = c.animate([{ transform: "translate(-50%,-50%) scale(.4)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1 }],
-      { duration: R_TEMPO.dur, easing: R_TEMPO.ease, fill: "forwards" });
-    R_ANIMS.set(c, an);
-  }
-  [].slice.call(rRing.children).forEach(el => {
-    if(el.classList.contains("r-lb")){
-      R_ANIMS.set(el, el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 190, easing: "ease-out", fill: "forwards" }));
-    } else {
-      rSweep(el, { from: parseFloat(el.dataset.deg) - 42 });
-    }
-  });
-  if(rTip){
-    R_ANIMS.set(rTip, rTip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 240, easing: "ease-out", fill: "forwards" }));
-  }
-}
-function rPlayClose(){
-  if(RM || !R_ANIMS.size) return 0;
-  R_ANIMS.forEach(a => { try{ a.reverse(); }catch(e){} });
-  return 420;
-}
-let rCloseTimer = null;
-function layoutRadialLabels(){
-  const rr = radial.getBoundingClientRect();
-  [].slice.call(rRing.querySelectorAll(".r-it")).forEach(it => {
-    const lb = rRing.querySelector('.r-lb[data-act="' + it.dataset.act + '"]');
-    if(!lb) return;
-    const b = it.getBoundingClientRect();
-    if(!b.width) return;
-    const cx = b.left + b.width/2 - rr.left, cy = b.top + b.height/2 - rr.top;
-    const deg = parseFloat(it.dataset.deg || 0);
-    const dx = Math.sin(rRad(deg)), dy = -Math.cos(rRad(deg));
-    lb.classList.remove("top","bot","left","right");
-    if(Math.abs(dx) < .2){ lb.classList.add(dy < 0 ? "top" : "bot"); lb.style.left = cx + "px"; lb.style.top = (cy + (dy < 0 ? -36 : 36)) + "px"; }
-    else if(dx > 0){ lb.classList.add("right"); lb.style.left = (cx + 36) + "px"; lb.style.top = cy + "px"; }
-    else { lb.classList.add("left"); lb.style.left = (cx - 36) + "px"; lb.style.top = cy + "px"; }
-  });
-}
-function openRadial(x, y){
-  if(rCloseTimer){ clearTimeout(rCloseTimer); rCloseTimer = null; }
-  radial.style.transition = "";
-  const W = 640, H = 660;
-  const left = Math.max(8, Math.min(window.innerWidth - W - 8, x - CX));
-  const top = Math.max(8, Math.min(window.innerHeight - H - 8, y - CY));
-  radial.style.left = left + "px"; radial.style.top = top + "px";
-  radial.style.pointerEvents = "auto"; radial.style.opacity = "";
-  radial.classList.add("open"); radial.setAttribute("aria-hidden", "false");
-  const sc = document.getElementById("rscrim"); if(sc) sc.classList.add("on");
-  radialOpen = true;
-  setRadialActive(radialSel);
-  layoutRadialLabels();
-  rPlayOpen();
-  setTimeout(layoutRadialLabels, R_TEMPO.dur + 40);
-}
-function closeRadial(){
-  if(!radialOpen) return;
-  radialOpen = false;
-  radial.style.pointerEvents = "none";
-  const sc = document.getElementById("rscrim"); if(sc) sc.classList.remove("on");
-  const wait = rPlayClose();
-  const fin = () => {
-    radial.style.transition = "none"; radial.style.opacity = "0";
-    radial.classList.remove("open"); radial.setAttribute("aria-hidden", "true");
-    R_ANIMS.forEach(a => { try{ a.cancel(); }catch(e){} }); R_ANIMS.clear();
-    requestAnimationFrame(() => { radial.style.transition = ""; radial.style.opacity = ""; });
-  };
-  if(wait) rCloseTimer = setTimeout(() => { rCloseTimer = null; fin(); }, wait); else fin();
-}
-function radialAction(k){
-  closeRadial();
-  if(k === "import"){ fileInput.click(); return; }
-  if(k === "text"){ pushUndo(); const it = addTextItem(); newIds.push(it.id); selId = it.id; render(); save(); return; }
-  if(k === "random"){ randomize(); return; }
-  if(k === "layers"){
-    const it = sel();
-    if(!it){ toast("Elegí una pieza para moverla de capa"); return; }
-    layer(it, "up");
-    const sorted = doc.items.slice().sort((a,b) => a.z - b.z);
-    toast("Capa " + (sorted.indexOf(byId(it.id)) + 1) + " de " + sorted.length);
-    return;
-  }
-  if(k === "export"){ document.getElementById("btnExport").click(); return; }
-  if(k === "modo"){ openGroup("modo", document.getElementById("btnGrpModo")); return; }
-  if(k === "hoja"){ openGroup("hoja", document.getElementById("btnGrpHoja")); return; }
-  if(k === "estilo"){ openGroup("caos", document.getElementById("btnGrpEstilo")); return; }
-  if(k === "settings"){
-    if(!panel.classList.contains("open")){ panel.classList.add("open"); document.body.classList.add("popen"); }
-    positionPanel(document.getElementById("btnSettings"));
-    syncPanelSpace(); return;
-  }
-}
-radial.addEventListener("click", e => {
-  const b = e.target.closest(".r-it");
-  if(b){ radialAction(b.dataset.act); return; }
-  if(e.target.closest(".r-center")){ radialAction("settings"); return; }
-});
-document.addEventListener("pointerdown", e => {
-  if(radialOpen && !e.target.closest("#radial")) closeRadial();
-}, true);
-document.addEventListener("keydown", e => { if(e.key === "Escape") closeRadial(); });
-const rscrimEl = document.getElementById("rscrim");
-if(rscrimEl) rscrimEl.addEventListener("click", () => closeRadial());
-window.addEventListener("resize", () => { if(radialOpen) layoutRadialLabels(); });
 
 window.__gia = { renderCanvas, buildPDFMulti, doc: () => doc, randomize, render, exportPDF, prefs: () => prefs, sheetCfg, sheetPages, applySheet, setMode };
 
