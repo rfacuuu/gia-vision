@@ -617,7 +617,7 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.15</div>
+  <div class="foot">v1.16</div>
 </div>
 
 <div id="ctxMenu">
@@ -1840,10 +1840,12 @@ function structHero(imgs, texts, f, rotMax){
     it.y = 0.5 + Math.sin(a)*ry;
     it.rot = (Math.random()*2-1)*rotMax;
   });
-  tail.forEach(it => {
-    giaImgArea(it, 0.030 + Math.random()*0.030);
-    it.x = 0.14 + Math.random()*0.72;
-    it.y = 0.14 + Math.random()*0.72;
+  tail.forEach((it, i) => {
+    const a = (i/Math.max(1,tail.length))*Math.PI*2 + Math.random()*0.7;
+    const rr = 0.44 + Math.random()*0.08;
+    giaImgArea(it, 0.025 + Math.random()*0.025);
+    it.x = 0.5 + Math.cos(a)*rr;
+    it.y = 0.5 + Math.sin(a)*rr;
     it.rot = (Math.random()*2-1)*rotMax;
   });
   giaZ([hero].concat(ring).concat(tail));
@@ -1874,10 +1876,10 @@ function structDiagonal(imgs, texts, f, rotMax){
   const diag = arr.slice(0, dn), fill = arr.slice(dn);
   diag.forEach((it, i) => {
     const t = dn > 1 ? i/(dn-1) : 0.5;
-    giaImgArea(it, 0.26 - t*0.19);
-    const perp = (Math.random()*2-1)*0.09;
-    it.x = 0.18 + t*0.64 + perp*0.55;
-    it.y = 0.82 - t*0.64 + perp*0.45;
+    giaImgArea(it, 0.28 - t*0.20);
+    const perp = (Math.random()*2-1)*0.10;
+    it.x = 0.20 + t*0.64 + perp*0.55;
+    it.y = 0.80 - t*0.62 + perp*0.45;
     it.rot = (i%2 ? 1 : -1) * (1.8 + Math.random()*rotMax);
   });
   const corners = [[0.15,0.17],[0.85,0.83],[0.20,0.34],[0.80,0.66],[0.14,0.62],[0.86,0.38]];
