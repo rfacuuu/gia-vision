@@ -603,12 +603,12 @@ body.dark .dock-sep{background:rgba(255,255,255,.14)}
 /* ---------- panel de ajustes: sube desde el dock ---------- */
 #panel{
   position:fixed;top:auto;right:auto;left:50%;bottom:76px;transform:translateX(-50%) translateY(10px) scale(.985);
-  width:min(780px, calc(100vw - 24px));max-height:min(72vh,540px);z-index:58;
+  width:min(780px, calc(100vw - 24px));max-height:min(76vh,600px);z-index:58;
   background:rgba(252,250,246,.97);
   backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
   border:1px solid rgba(255,255,255,.72);border-radius:16px;
   box-shadow:0 12px 40px rgba(26,25,23,.16);
-  padding:0;overflow:hidden;opacity:0;pointer-events:none;
+  padding:0;overflow-y:auto;overflow-x:hidden;opacity:0;pointer-events:none;
   transition:opacity .18s ease,transform .22s cubic-bezier(.3,.9,.3,1);
 }
 #panel.open{opacity:1;pointer-events:auto;transform:translateX(-50%)}
@@ -720,7 +720,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.49</div>
+  <div class="foot">v1.50</div>
 </div>
 
 <div id="ctxMenu">
