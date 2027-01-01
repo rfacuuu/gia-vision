@@ -565,6 +565,8 @@ body.dark .dock-btn{color:#E6E1D7}
 .dock-btn:hover{background:rgba(26,25,23,.06)}
 body.dark .dock-btn:hover{background:rgba(255,255,255,.08)}
 .dock-btn.icon{padding:0 9px}
+.dock-btn.on{background:rgba(26,25,23,.07)}
+body.dark .dock-btn.on{background:rgba(255,255,255,.1)}
 .dock-btn svg{width:15px;height:15px;opacity:.82;flex:none}
 .dock-btn.primary{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;box-shadow:var(--accent-shadow)}
 .dock-btn.primary svg{opacity:.95}
@@ -690,13 +692,13 @@ body.dark #radial .r-tip{background:#262523;color:#DCD6CC;border-color:rgba(255,
   <button class="dock-btn" id="btnRandom" title="Aleatorizar el tablero">
     <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-shuffle"/></svg><span>Aleatorizar</span>
   </button>
-  <button class="dock-btn" id="btnLayers" title="Subir de capa la pieza elegida">
+  <button class="dock-btn" id="btnLayers" title="Capas de la pieza elegida">
     <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-stack"/></svg><span>Capas</span>
   </button>
   <div class="dock-sep"></div>
-  <button class="dock-btn" id="btnGrpModo" title="Modo y formato">Modo</button>
-  <button class="dock-btn" id="btnGrpHoja" title="Hoja y sombra">Hoja</button>
-  <button class="dock-btn" id="btnGrpEstilo" title="Caos, tamaño y espaciado">Estilo</button>
+  <button class="dock-btn" id="btnGrpModo" title="Modo, formato y hoja">Modo</button>
+  <button class="dock-btn" id="btnGrpHoja" title="Páginas, tamaño y espaciado">Hoja</button>
+  <button class="dock-btn" id="btnGrpEstilo" title="Estilo de la pieza elegida">Estilo</button>
   <button class="dock-btn icon" id="btnSettings" title="Todos los ajustes">
     <svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-sliders-horizontal"/></svg>
   </button>
@@ -738,7 +740,7 @@ body.dark #radial .r-tip{background:#262523;color:#DCD6CC;border-color:rgba(255,
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.30</div>
+  <div class="foot">v1.31</div>
 </div>
 
 <div id="ctxMenu">
@@ -1208,13 +1210,50 @@ function syncPanelSpace(){
   if(typeof renderBoard === "function") renderBoard();
 }
 
+let panelGroup = null;
+const P_GROUPS = {
+  modo:   ["Modo","Formato","Hoja","Sombra en todo","Sombra"],
+  hoja:   ["Páginas al imprimir","Tamaño","Espaciado"],
+  estilo: ["Tipografía","Papel","Color de letra","Borde","Cinta"],
+  capas:  ["Capas"]
+};
+const P_GLOBAL_GROUPS = { modo:1, hoja:1 };
+function sectLabel(s){
+  const h = s.querySelector("h4"); if(h) return h.textContent.trim();
+  const sp = s.querySelector(".swrow span"); if(sp) return sp.textContent.trim();
+  return "";
+}
+function applyGroupFilter(){
+  const body = panel.querySelector(".p-body"); if(!body) return 0;
+  const allowed = panelGroup ? P_GROUPS[panelGroup] : null;
+  let n = 0;
+  Array.prototype.forEach.call(body.children, s => {
+    if(!s.classList || !s.classList.contains("sect")) return;
+    const lab = sectLabel(s);
+    const keep = !allowed || allowed.some(a => lab === a || lab.indexOf(a) === 0);
+    s.style.display = keep ? "" : "none";
+    if(keep) n++;
+  });
+  const cols = Math.max(1, Math.min(4, n || 1));
+  body.style.gridTemplateColumns = "repeat(" + cols + ",minmax(0,1fr))";
+  const w = allowed ? Math.max(300, Math.min(780, cols * 215 + 40)) : 780;
+  panel.style.width = "min(" + w + "px, calc(100vw - 24px))";
+  return n;
+}
+function setGroupActive(btn){
+  [btnGrpModo, btnGrpHoja, btnGrpEstilo, btnLayers, btnSettings].forEach(b => { if(b) b.classList.toggle("on", !!btn && b === btn); });
+}
+function closeGroup(){ panelGroup = null; setGroupActive(null); }
+
 function renderPanel(){
   const prevUrl = document.getElementById("urlAdd"); if(prevUrl) urlDraft = prevUrl.value;
   const it = sel();
-  const body = !it ? panelGlobal() : (it.type === "image" ? panelImage(it) : panelText(it));
+  const forceGlobal = !!(panelGroup && P_GLOBAL_GROUPS[panelGroup]);
+  const body = (forceGlobal || !it) ? panelGlobal() : (it.type === "image" ? panelImage(it) : panelText(it));
   const tLabel = it ? (it.type === "image" ? "Foto" : "Frase") : "Ajustes";
   const mb = document.getElementById("mPanel"); if(mb) mb.classList.toggle("on", !!it);
   panel.innerHTML = '<div class="p-toggle">' + tLabel + ' <span><svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-caret-up"/></svg></span></div><div class="p-body">' + body + '</div>';
+  applyGroupFilter();
   syncPanelSpace();
   const newUrl = document.getElementById("urlAdd"); if(newUrl && urlDraft) newUrl.value = urlDraft;
 }
@@ -1758,7 +1797,7 @@ panel.addEventListener("input", e => {
 });
 
 panel.addEventListener("click", e => {
-  if(e.target.closest(".p-toggle")){ panel.classList.toggle("open"); document.body.classList.toggle("popen", panel.classList.contains("open")); syncPanelSpace(); return; }
+  if(e.target.closest(".p-toggle")){ panel.classList.toggle("open"); document.body.classList.toggle("popen", panel.classList.contains("open")); if(!panel.classList.contains("open")) closeGroup(); syncPanelSpace(); return; }
   const t = e.target.closest("button, .x");
   if(!t) return;
   const d = t.dataset;
@@ -2793,9 +2832,13 @@ function positionPanel(btn){
 }
 window.addEventListener("resize", () => { if(panel.classList.contains("open")) positionPanel(panel.__btn); });
 function openGroup(key, btn){
+  if((key === "estilo" || key === "capas") && !sel()){ toast("Elegí una foto o una frase"); return; }
+  panelGroup = key || null;
+  renderPanel();
   if(!panel.classList.contains("open")){ panel.classList.add("open"); document.body.classList.add("popen"); }
   panel.__btn = btn || panel.__btn;
   positionPanel(panel.__btn);
+  setGroupActive(btn || null);
   syncPanelSpace();
 }
 const btnGrpModo = document.getElementById("btnGrpModo");
@@ -2803,23 +2846,22 @@ const btnGrpHoja = document.getElementById("btnGrpHoja");
 const btnGrpEstilo = document.getElementById("btnGrpEstilo");
 if(btnGrpModo) btnGrpModo.addEventListener("click", () => openGroup("modo", btnGrpModo));
 if(btnGrpHoja) btnGrpHoja.addEventListener("click", () => openGroup("hoja", btnGrpHoja));
-if(btnGrpEstilo) btnGrpEstilo.addEventListener("click", () => openGroup("caos", btnGrpEstilo));
+if(btnGrpEstilo) btnGrpEstilo.addEventListener("click", () => openGroup("estilo", btnGrpEstilo));
 const btnSettings = document.getElementById("btnSettings");
 if(btnSettings) btnSettings.addEventListener("click", () => {
-  const open = panel.classList.contains("open");
-  panel.classList.toggle("open", !open);
-  document.body.classList.toggle("popen", !open);
-  if(!open){ panel.__btn = btnSettings; positionPanel(btnSettings); }
-  syncPanelSpace();
+  const wasSettings = panel.classList.contains("open") && panelGroup === null;
+  if(wasSettings){
+    panel.classList.remove("open"); document.body.classList.remove("popen");
+    closeGroup(); syncPanelSpace(); return;
+  }
+  panelGroup = null;
+  renderPanel();
+  panel.classList.add("open"); document.body.classList.add("popen");
+  panel.__btn = btnSettings; positionPanel(btnSettings);
+  setGroupActive(btnSettings); syncPanelSpace();
 });
 const btnLayers = document.getElementById("btnLayers");
-if(btnLayers) btnLayers.addEventListener("click", () => {
-  const it = sel();
-  if(!it){ toast("Elegí una pieza para moverla de capa"); return; }
-  layer(it, "up");
-  const sorted = doc.items.slice().sort((a,b) => a.z - b.z);
-  toast("Capa " + (sorted.indexOf(byId(it.id)) + 1) + " de " + sorted.length);
-});
+if(btnLayers) btnLayers.addEventListener("click", () => openGroup("capas", btnLayers));
 
 const radial = document.getElementById("radial");
 const rRing = radial.querySelector(".r-ring");
