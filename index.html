@@ -73,13 +73,18 @@ input,textarea,select{font:inherit;color:inherit}
 
 /* ---------- stage / board ---------- */
 #stage{position:fixed;inset:56px 0 0 0;overflow:hidden;display:flex;align-items:center;justify-content:center}
-body.desk-liso{background:#EFEBE3}
-body.desk-madera{background-color:#BE9367;background-image:
-  repeating-linear-gradient(90deg, rgba(92,60,30,.09) 0 1px, rgba(92,60,30,0) 1px 5px),
-  repeating-linear-gradient(90deg, rgba(255,238,214,.07) 0 3px, rgba(255,238,214,0) 3px 24px),
-  repeating-linear-gradient(0deg, rgba(76,48,24,.14) 0 1px, rgba(76,48,24,0) 1px 172px),
-  linear-gradient(180deg,#C59B6C 0%,#BD9060 55%,#B78A5B 100%)}
-body.desk-granulado{background-color:#E8E3D9;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.16'/></svg>")}
+body.desk-liso{background:#DCD7CD;background-image:none}
+body.desk-madera{
+  background-color:#C9A276;
+  background-image:
+    radial-gradient(120% 90% at 50% 8%, rgba(255,244,228,.16) 0%, rgba(255,244,228,0) 55%),
+    linear-gradient(180deg, rgba(64,40,18,.06) 0%, rgba(64,40,18,.18) 100%),
+    url("desk-wood.jpg");
+  background-size:auto,auto,cover;
+  background-position:center center;
+  background-repeat:no-repeat;
+}
+body.desk-granulado{background-color:#E9E4DA;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.42' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='300' height='300' filter='url(%23g)' opacity='0.62'/></svg>");background-repeat:repeat}
 body.desk-foto{background-size:cover;background-position:center;background-repeat:no-repeat}
 @media (min-width:821px){ #stage{padding-right:300px} }
 #boardWrap{position:relative;transform-origin:center center;will-change:transform}
@@ -476,10 +481,10 @@ body.dark .p-toggle{color:#CFC9BF}
 /* ---------- hoja: puntos ---------- */
 #board.dots::before{
   content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background-image:radial-gradient(rgba(26,25,23,.55) 1.1px, transparent 1.3px);
-  background-size:26px 26px;background-position:0 0;opacity:.17;
+  background-image:radial-gradient(rgba(26,25,23,.85) 2.1px, transparent 2.4px);
+  background-size:30px 30px;background-position:0 0;opacity:.42;
 }
-#board.pizarra.dots::before{opacity:.16;background-image:radial-gradient(rgba(60,45,30,.6) 1px, transparent 1.2px)}
+#board.pizarra.dots::before{opacity:.44;background-image:radial-gradient(rgba(58,42,26,.9) 2.1px, transparent 2.4px)}
 
 #fabAdd{position:fixed;right:16px;bottom:58px;width:52px;height:52px;border-radius:50%;z-index:70;
   background:var(--ink);color:#FCFAF6;align-items:center;justify-content:center;font-size:27px;font-weight:300;line-height:1;
@@ -701,7 +706,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.44</div>
+  <div class="foot">v1.46</div>
 </div>
 
 <div id="ctxMenu">
@@ -741,7 +746,6 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
 </div>
 <div id="toast"></div>
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
-<input type="file" id="deskFile" accept="image/*" hidden>
 <button id="fabAdd" aria-label="Agregar imágenes">+</button>
 <nav id="mnav">
   <button id="mPhotos" aria-label="Agregar imágenes">
@@ -1164,6 +1168,8 @@ function setMode(m){
 function pct(v){ return Math.round(v*100) + "%"; }
 
 let urlDraft = "";
+let resetArm = false;
+let deskTipShown = false;
 function syncPanelSpace(){
   const open = panel.classList.contains("open");
   const mnav = document.getElementById("mnav");
@@ -1176,7 +1182,7 @@ function syncPanelSpace(){
 
 let panelGroup = null;
 const P_GROUPS = {
-  modo:   ["Modo","Formato","Mesa","Hoja","Sombra en todo","Sombra"],
+  modo:   ["Modo","Formato","Mesa","Hoja","Sombra en todo","Sombra","Resetear"],
   hoja:   ["Páginas al imprimir","Tamaño","Espaciado"],
   estilo: ["Tipografía","Papel","Color de letra","Borde","Cinta","Recorte","Giro","Ancho"],
   capas:  ["Capas"]
@@ -1271,14 +1277,18 @@ function panelGlobal(){
     '<button class="' + (doc.dots?"on":"") + '" data-dots="1">Con puntos</button>' +
     '<button class="' + (!doc.dots?"on":"") + '" data-dots="0">Lisa</button></div>') + '</div>' +
   '<div class="sect wide"><h4>Mesa</h4><div class="chips">' +
-    ['papel','madera','liso','granulado','foto'].map(k => '<button class="chip ' + ((doc.desk||"papel")===k?"on":"") + '" data-desk="' + k + '">' + ({papel:"Papel",madera:"Madera",liso:"Liso",granulado:"Granulado",foto:"Foto"}[k]) + '</button>').join("") +
-    '</div><div class="mini"><button data-act="deskImg">Subir imagen</button></div>' +
+    ['papel','madera','liso','granulado'].map(k => '<button class="chip ' + ((doc.desk||"papel")===k?"on":"") + '" data-desk="' + k + '">' + ({papel:"Papel",madera:"Madera",liso:"Liso",granulado:"Granulado"}[k]) + '</button>').join("") +
+    '</div>' +
     '<p class="hint">Las piezas que sacás de la hoja quedan sobre la mesa. La mesa no se imprime en el PDF.</p></div>' +
   (doc.mode === "sheet" ? sheetSections() :
   '<div class="sect">' + (MOB() ? sw("Sombra en todo","shadow-all",allShadow) :
     '<h4>Sombra en todo</h4><div class="seg">' +
     '<button class="' + (allShadow?"on":"") + '" data-shadow-all="1">Con sombra</button>' +
     '<button class="' + (!allShadow?"on":"") + '" data-shadow-all="0">Sin sombra</button></div>') + '</div>' +
+  '<div class="sect wide"><h4>Resetear</h4>' + (resetArm
+    ? '<div class="mini"><button data-act="resetCancel">Cancelar</button><button data-act="resetGo" class="danger">Sí, borrar todo</button></div>' +
+      '<p class="hint">Se borran las piezas y vuelve el formato A4 con fondo Papel.</p>'
+    : '<div class="mini"><button data-act="resetAsk" class="danger">Resetear todo</button></div>') + '</div>' +
   '<div class="sect"><h4>Páginas al imprimir <em>' + (doc.pages>1 ? doc.pages + " hojas" : "1 hoja") + '</em></h4>' +
     '<div class="chips">' +
     [1,2,4,6].map(n => '<button class="chip ' + (doc.pages===n?"on":"") + '" data-pages="' + n + '">' + (n===1?"1":n===2?"1x2":n===4?"2x2":"2x3") + '</button>').join("") +
@@ -1508,7 +1518,7 @@ function startDrag(e, it, mode){
     const wasOut = !!it.out;
     it.out = isOff(it);
     clampAll(); save(); render();
-    if(it.out && !wasOut) toast("Quedó sobre la mesa. No sale en el PDF");
+    if(it.out && !wasOut && !deskTipShown){ deskTipShown = true; toast("Quedó sobre la mesa. No sale en el PDF"); }
     else if(!it.out && wasOut) toast("Volvió a la hoja");
   };
   document.addEventListener("pointermove", onMove);
@@ -1805,7 +1815,6 @@ panel.addEventListener("click", e => {
   }
   if(d.desk){
     doc.desk = d.desk;
-    if(d.desk === "foto" && !doc.deskImg){ const df = document.getElementById("deskFile"); if(df) df.click(); }
     render(); save(); renderPanel(); return;
   }
   if(d.mode){ setMode(d.mode); return; }
@@ -1838,13 +1847,21 @@ panel.addEventListener("click", e => {
     if(d.act === "fit"){ if(it && it.type==="image"){ it.zoom = 1; it.ox = 0; it.oy = 0; render(); save(); } return; }
     if(d.act === "natural"){ if(it && it.type==="image" && it.baseW){ it.w = it.baseW; it.h = it.baseH; it.zoom = 1; it.ox = 0; it.oy = 0; render(); save(); } return; }
     if(d.act === "cropAll"){ cropAll(); return; }
+    if(d.act === "resetAsk"){ resetArm = true; renderPanel(); return; }
+    if(d.act === "resetCancel"){ resetArm = false; renderPanel(); return; }
+    if(d.act === "resetGo"){
+      pushUndo();
+      doc = { v:2, format:"a4", bg:"papel", desk:"papel", deskImg:null, dots:false, pages:1, chaos:0.55, items:[], z:1, mode:"board", sheet:{ cols:3, gap:2.4, size:100, page:0, guides:true } };
+      selId = null; cropId = null; resetArm = false;
+      applyDesk(); render(); save(); toast("Tablero en cero");
+      return;
+    }
     if(d.act === "toSheet"){
       const t = sel();
       if(t){ t.out = false; t.x = clamp(t.x, 0.08, 0.92); t.y = clamp(t.y, 0.08, 0.92); clampAll(); render(); save(); toast("Volvió a la hoja"); }
       return;
     }
     if(d.act === "reroll"){ randomize(); renderPanel(); return; }
-    if(d.act === "deskImg"){ const df = document.getElementById("deskFile"); if(df) df.click(); return; }
     if(d.act === "front"){ layer(it, "up"); return; }
     if(d.act === "front-all"){ layer(it, "top"); return; }
     if(d.act === "back"){ layer(it, "down"); return; }
@@ -2473,8 +2490,8 @@ function renderCanvas(mult){
   g.fillStyle = doc.bg === "pizarra" ? "#EDE4D5" : "#FCFAF6";
   g.fillRect(0,0,W,H);
   if(doc.dots){
-    const step = 26*mult, rad = Math.max(1, step*0.035);
-    g.fillStyle = doc.bg === "pizarra" ? "rgba(60,45,30,.18)" : "rgba(26,25,23,.14)";
+    const step = 30*mult, rad = Math.max(1.6, step*0.062);
+    g.fillStyle = doc.bg === "pizarra" ? "rgba(58,42,26,.40)" : "rgba(26,25,23,.34)";
     for(let y=step/2; y<H; y+=step){
       for(let x=step/2; x<W; x+=step){
         g.beginPath(); g.arc(x,y,rad,0,Math.PI*2); g.fill();
@@ -2653,15 +2670,6 @@ document.addEventListener("pointerdown", e => {
 fileInput.addEventListener("change", () => { addFiles(fileInput.files); fileInput.value = ""; });
 jsonInput.addEventListener("change", () => { if(jsonInput.files[0]) openJSON(jsonInput.files[0]); jsonInput.value = ""; });
 document.getElementById("btnText").addEventListener("click", () => { pushUndo(); const it = addTextItem(); newIds.push(it.id); selId = it.id; cropId = null; render(); save(); });
-const deskFileEl = document.getElementById("deskFile");
-if(deskFileEl) deskFileEl.addEventListener("change", () => {
-  const f = deskFileEl.files && deskFileEl.files[0];
-  if(!f) return;
-  const fr = new FileReader();
-  fr.onload = () => { doc.deskImg = fr.result; doc.desk = "foto"; render(); save(); renderPanel(); toast("Mesa cambiada"); };
-  fr.readAsDataURL(f);
-  deskFileEl.value = "";
-});
 document.getElementById("btnRandom").addEventListener("click", () => openGroup("random", document.getElementById("btnRandom")));
 document.getElementById("btnUndo").addEventListener("click", undo);
 document.getElementById("btnRedo").addEventListener("click", redo);
