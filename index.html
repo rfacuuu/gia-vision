@@ -73,6 +73,13 @@ input,textarea,select{font:inherit;color:inherit}
 
 /* ---------- stage / board ---------- */
 #stage{position:fixed;inset:56px 0 0 0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#stage.desk-liso{background:#EFEBE3}
+#stage.desk-madera{background-color:#BE8F5E;background-image:
+  repeating-linear-gradient(91deg, rgba(96,62,32,.16) 0 1.5px, rgba(96,62,32,0) 1.5px 8px),
+  repeating-linear-gradient(89deg, rgba(255,240,220,.10) 0 2px, rgba(255,240,220,0) 2px 15px),
+  linear-gradient(178deg,#C99B6C 0%,#BE8D5C 42%,#B4835A 100%)}
+#stage.desk-granulado{background-color:#E8E3D9;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.16'/></svg>")}
+#stage.desk-foto{background-size:cover;background-position:center;background-repeat:no-repeat}
 @media (min-width:821px){ #stage{padding-right:300px} }
 #boardWrap{position:relative;transform-origin:center center;will-change:transform}
 #board{
@@ -683,7 +690,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.37</div>
+  <div class="foot">v1.39</div>
 </div>
 
 <div id="ctxMenu">
@@ -723,6 +730,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
 </div>
 <div id="toast"></div>
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
+<input type="file" id="deskFile" accept="image/*" hidden>
 <button id="fabAdd" aria-label="Agregar imágenes">+</button>
 <nav id="mnav">
   <button id="mPhotos" aria-label="Agregar imágenes">
@@ -780,7 +788,7 @@ const PHRASES = [
 /* ============ estado ============ */
 const LS = "gia.board.v1";
 const LS_PREFS = "gia.prefs.v1";
-let doc = { v:2, format:"a4", bg:"papel", dots:false, pages:1, chaos:0.55, items:[], z:1, mode:"board", sheet:{ cols:3, gap:2.4, size:100, page:0, guides:true } };
+let doc = { v:2, format:"a4", bg:"papel", desk:"papel", deskImg:null, dots:false, pages:1, chaos:0.55, items:[], z:1, mode:"board", sheet:{ cols:3, gap:2.4, size:100, page:0, guides:true } };
 let prefs = { theme:"light", colors:[] };
 let selId = null;
 let scaleK = 1;
@@ -817,11 +825,11 @@ function toast(msg){
 }
 
 /* ============ historial ============ */
-function snapshot(){ return JSON.stringify({ format:doc.format, bg:doc.bg, chaos:doc.chaos, items:doc.items, z:doc.z }); }
+function snapshot(){ return JSON.stringify({ format:doc.format, bg:doc.bg, desk:doc.desk, deskImg:doc.deskImg, chaos:doc.chaos, items:doc.items, z:doc.z }); }
 function pushUndo(){ undoStack.push(snapshot()); if(undoStack.length>24) undoStack.shift(); redoStack.length = 0; }
 function applySnap(s){
   const d = JSON.parse(s);
-  doc.format = d.format; doc.bg = d.bg; doc.chaos = d.chaos; doc.items = d.items; doc.z = d.z;
+  doc.format = d.format; doc.bg = d.bg; doc.desk = d.desk || "papel"; doc.deskImg = d.deskImg || null; doc.chaos = d.chaos; doc.items = d.items; doc.z = d.z;
   if(!byId(selId)) selId = null;
   render(); save();
 }
@@ -970,6 +978,7 @@ function renderBoard(){
   board.style.width = f.w + "px";
   board.style.height = f.h + "px";
   board.classList.toggle("pizarra", doc.bg === "pizarra");
+  applyDesk();
   board.classList.toggle("dots", !!doc.dots);
   if(doc.mode === "sheet") applySheet();
   board.classList.toggle("sheetmode", doc.mode === "sheet");
@@ -1155,7 +1164,7 @@ function syncPanelSpace(){
 
 let panelGroup = null;
 const P_GROUPS = {
-  modo:   ["Modo","Formato","Hoja","Sombra en todo","Sombra"],
+  modo:   ["Modo","Formato","Mesa","Hoja","Sombra en todo","Sombra"],
   hoja:   ["Páginas al imprimir","Tamaño","Espaciado"],
   estilo: ["Tipografía","Papel","Color de letra","Borde","Cinta","Recorte","Giro","Ancho"],
   capas:  ["Capas"]
@@ -1209,6 +1218,17 @@ const MOB = () => window.innerWidth < 820;
 const sw = (label, attr, on) => '<div class="swrow"><span>' + label + '</span>' +
   '<button class="switch ' + (on?"on":"") + '" data-' + attr + '="' + (on?"0":"1") + '" aria-label="' + label + '"><i></i></button></div>';
 
+function applyDesk(){
+  const st = document.getElementById("stage");
+  if(!st) return;
+  ["desk-madera","desk-liso","desk-granulado","desk-foto"].forEach(c => st.classList.remove(c));
+  const d = doc.desk || "papel";
+  st.style.backgroundImage = "";
+  if(d === "papel") return;
+  if(d === "foto" && doc.deskImg){ st.classList.add("desk-foto"); st.style.backgroundImage = 'url("' + doc.deskImg + '")'; return; }
+  if(d !== "foto") st.classList.add("desk-" + d);
+}
+
 function panelRandom(){
   const cur = forcedStruct || "auto";
   const b = (k, label) => '<button class="' + (cur === k ? "on" : "") + '" data-struct="' + k + '">' + label + '</button>';
@@ -1231,6 +1251,9 @@ function panelGlobal(){
     'style="flex:1;height:32px;border:1px solid var(--line-2);border-radius:8px;padding:0 9px;font:inherit;font-size:12.5px;background:rgba(255,255,255,.6)">' +
     '<button class="chip" data-act="addurl" style="width:auto;padding:0 12px;height:32px">Agregar</button></div></div>' : '') +
   '<div class="sect"><h4>Formato</h4><div class="chips">' + chips + '</div></div>' +
+  '<div class="sect"><h4>Mesa</h4><div class="chips">' +
+    ['papel','madera','liso','granulado','foto'].map(k => '<button class="' + ((doc.desk||"papel")===k?"on":"") + '" data-desk="' + k + '">' + ({papel:"Papel",madera:"Madera",liso:"Liso",granulado:"Granulado",foto:"Foto"}[k]) + '</button>').join("") +
+    '</div><div class="mini" style="margin-top:8px"><button data-act="deskImg">Subir imagen</button></div></div>' +
   '<div class="sect"><h4>Hoja</h4><div class="seg">' +
     '<button class="' + (doc.bg==="papel"?"on":"") + '" data-bg="papel">Papel</button>' +
     '<button class="' + (doc.bg==="pizarra"?"on":"") + '" data-bg="pizarra">Pizarra</button></div>' +
@@ -1290,7 +1313,7 @@ function panelImage(it){
     '<div class="mini" style="margin-top:8px"><button data-act="fit">Centrar</button><button data-act="natural">Tamaño original</button></div>' +
     '<div class="mini" style="margin-top:6px"><button data-act="cropAll">' + (MOB() ? "Aplicar a todas" : "Aplicar recorte a todas") + '</button></div>' +
     '<p class="hint">Arrastrá la foto dentro del marco para elegir qué parte se ve. Rueda del mouse para acercar.</p></div>' +
-  '<div class="sect"><h4>Borde</h4><div class="chips">' +
+  '<div class="sect wide"><h4>Borde</h4><div class="chips">' +
     frameBtn("cut","Recorte") + frameBtn("torn","Roto") + frameBtn("round","Redondeado") + frameBtn("polaroid","Polaroid") +
     frameBtn("vintage","Vintage") + frameBtn("none","Sin borde") +
     '</div></div>' +
@@ -1335,7 +1358,7 @@ function panelText(it){
   '<div class="sect"><h4>Color de letra</h4><div class="swatches">' + swatch("ink", INKS, it.ink) + '</div>' +
     '<div class="row" style="margin-top:9px;align-items:center;gap:8px">' +
       '<input type="color" id="inkPick" value="' + it.ink + '" style="width:34px;height:26px;padding:0;border:1px solid var(--line-2);border-radius:7px;background:none"></div></div>' +
-  '<div class="sect"><h4>Borde</h4><div class="chips">' +
+  '<div class="sect wide"><h4>Borde</h4><div class="chips">' +
     frameBtn("cut","Recorte") + frameBtn("round","Redondeado") + frameBtn("none","Sin borde") + '</div></div>' +
   '<div class="sect"><h4>Giro <em>' + it.rot.toFixed(1) + '°</em></h4>' +
     '<input type="range" data-k="rot" min="-30" max="30" step="0.5" value="' + it.rot + '"></div>' +
@@ -1759,6 +1782,11 @@ panel.addEventListener("click", e => {
     forcedStruct = d.struct === "auto" ? null : d.struct;
     randomize(); renderPanel(); return;
   }
+  if(d.desk){
+    doc.desk = d.desk;
+    if(d.desk === "foto" && !doc.deskImg){ const df = document.getElementById("deskFile"); if(df) df.click(); }
+    render(); save(); renderPanel(); return;
+  }
   if(d.mode){ setMode(d.mode); return; }
   if(d.cols){ sheetCfg().cols = parseInt(d.cols,10) || 3; sheetCfg().page = 0; applySheet(); render(); save(); return; }
   if(d.page){ const S = sheetCfg(); const n = sheetPages(); S.page = d.page === "next" ? Math.min(n-1, S.page+1) : Math.max(0, S.page-1); applySheet(); render(); save(); return; }
@@ -1790,6 +1818,7 @@ panel.addEventListener("click", e => {
     if(d.act === "natural"){ if(it && it.type==="image" && it.baseW){ it.w = it.baseW; it.h = it.baseH; it.zoom = 1; it.ox = 0; it.oy = 0; render(); save(); } return; }
     if(d.act === "cropAll"){ cropAll(); return; }
     if(d.act === "reroll"){ randomize(); renderPanel(); return; }
+    if(d.act === "deskImg"){ const df = document.getElementById("deskFile"); if(df) df.click(); return; }
     if(d.act === "front"){ layer(it, "up"); return; }
     if(d.act === "front-all"){ layer(it, "top"); return; }
     if(d.act === "back"){ layer(it, "down"); return; }
@@ -2590,6 +2619,15 @@ document.addEventListener("pointerdown", e => {
 fileInput.addEventListener("change", () => { addFiles(fileInput.files); fileInput.value = ""; });
 jsonInput.addEventListener("change", () => { if(jsonInput.files[0]) openJSON(jsonInput.files[0]); jsonInput.value = ""; });
 document.getElementById("btnText").addEventListener("click", () => { pushUndo(); const it = addTextItem(); newIds.push(it.id); selId = it.id; cropId = null; render(); save(); });
+const deskFileEl = document.getElementById("deskFile");
+if(deskFileEl) deskFileEl.addEventListener("change", () => {
+  const f = deskFileEl.files && deskFileEl.files[0];
+  if(!f) return;
+  const fr = new FileReader();
+  fr.onload = () => { doc.deskImg = fr.result; doc.desk = "foto"; render(); save(); renderPanel(); toast("Mesa cambiada"); };
+  fr.readAsDataURL(f);
+  deskFileEl.value = "";
+});
 document.getElementById("btnRandom").addEventListener("click", () => openGroup("random", document.getElementById("btnRandom")));
 document.getElementById("btnUndo").addEventListener("click", undo);
 document.getElementById("btnRedo").addEventListener("click", redo);
