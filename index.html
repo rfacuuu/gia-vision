@@ -814,7 +814,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.69</div>
+  <div class="foot">v1.70</div>
 </div>
 
 <div id="ctxMenu">
@@ -1118,17 +1118,6 @@ function centerActiveX(smooth){
   }
 }
 function sheetRowScroll(){ centerActiveX(true); }
-
-/* sin barra visible: la rueda vertical corre la fila al costado */
-stage.addEventListener("wheel", e => {
-  if(e.defaultPrevented) return;
-  const max = stage.scrollWidth - stage.clientWidth;
-  if(max <= 2) return;
-  if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-  if(!e.deltaY) return;
-  stage.scrollLeft += e.deltaY;
-  e.preventDefault();
-}, { passive: false });
 
 function goSheet(i){
   const t = clamp(i, 0, sheetCount() - 1);
