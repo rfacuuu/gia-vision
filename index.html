@@ -817,7 +817,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.64</div>
+  <div class="foot">v1.65</div>
 </div>
 
 <div id="ctxMenu">
@@ -1211,6 +1211,7 @@ function ghostCell(i, gw, gh){
 }
 function renderSheets(){
   const f = fmt(), n = sheetCount();
+  const keepX = stage.scrollLeft;
   const k = window.innerWidth < 820 ? 0.34 : 0.5;
   const gw = Math.round(f.w * scaleK * k), gh = Math.round(f.h * scaleK * k);
   [...sheetRow.children].forEach(c => { if(c !== activeCell) c.remove(); });
@@ -1248,6 +1249,15 @@ function renderSheets(){
     const smooth = prev.length === 5 && (prev[0] !== String(doc.active) || prev[1] !== String(n));
     centerSig = sig;
     requestAnimationFrame(() => centerActiveX(smooth));
+  } else {
+    /* reconstruir la fila no debe mover el scroll que hizo la persona */
+    const max = Math.max(0, stage.scrollWidth - stage.clientWidth);
+    if(Math.abs(keepX - stage.scrollLeft) > 1){
+      const pb = stage.style.scrollBehavior;
+      stage.style.scrollBehavior = "auto";
+      stage.scrollLeft = Math.min(keepX, max);
+      stage.style.scrollBehavior = pb;
+    }
   }
 }
 
