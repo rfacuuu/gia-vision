@@ -740,7 +740,7 @@ body.dark #radial .r-tip{background:#262523;color:#DCD6CC;border-color:rgba(255,
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.34</div>
+  <div class="foot">v1.35</div>
 </div>
 
 <div id="ctxMenu">
@@ -2702,6 +2702,7 @@ function openCtx(x, y){
 }
 board.addEventListener("contextmenu", e => {
   e.preventDefault();
+  if(radialOpen){ closeRadial(); return; }
   const el = e.target.closest(".item");
   if(el && el.dataset.id){ selId = el.dataset.id; render(); }
   openRadial(e.clientX, e.clientY);
@@ -2835,6 +2836,10 @@ function positionPanel(btn){
 window.addEventListener("resize", () => { if(panel.classList.contains("open")) positionPanel(panel.__btn); });
 function openGroup(key, btn){
   if((key === "estilo" || key === "capas") && !sel()){ toast("Elegí una foto o una frase"); return; }
+  if(panelGroup === key && panel.classList.contains("open")){
+    panel.classList.remove("open"); document.body.classList.remove("popen");
+    closeGroup(); syncPanelSpace(); return;
+  }
   panelGroup = key || null;
   renderPanel();
   if(!panel.classList.contains("open")){ panel.classList.add("open"); document.body.classList.add("popen"); }
@@ -2962,7 +2967,26 @@ function rPlayClose(){
   R_ANIMS.forEach(a => { try{ a.reverse(); }catch(e){} });
   return 420;
 }
+let rCloseTimer = null;
+function layoutRadialLabels(){
+  const rr = radial.getBoundingClientRect();
+  [].slice.call(rRing.querySelectorAll(".r-it")).forEach(it => {
+    const lb = rRing.querySelector('.r-lb[data-act="' + it.dataset.act + '"]');
+    if(!lb) return;
+    const b = it.getBoundingClientRect();
+    if(!b.width) return;
+    const cx = b.left + b.width/2 - rr.left, cy = b.top + b.height/2 - rr.top;
+    const deg = parseFloat(it.dataset.deg || 0);
+    const dx = Math.sin(rRad(deg)), dy = -Math.cos(rRad(deg));
+    lb.classList.remove("top","bot","left","right");
+    if(Math.abs(dx) < .2){ lb.classList.add(dy < 0 ? "top" : "bot"); lb.style.left = cx + "px"; lb.style.top = (cy + (dy < 0 ? -36 : 36)) + "px"; }
+    else if(dx > 0){ lb.classList.add("right"); lb.style.left = (cx + 36) + "px"; lb.style.top = cy + "px"; }
+    else { lb.classList.add("left"); lb.style.left = (cx - 36) + "px"; lb.style.top = cy + "px"; }
+  });
+}
 function openRadial(x, y){
+  if(rCloseTimer){ clearTimeout(rCloseTimer); rCloseTimer = null; }
+  radial.style.transition = "";
   const W = 640, H = 660;
   const left = Math.max(8, Math.min(window.innerWidth - W - 8, x - CX));
   const top = Math.max(8, Math.min(window.innerHeight - H - 8, y - CY));
@@ -2972,7 +2996,9 @@ function openRadial(x, y){
   const sc = document.getElementById("rscrim"); if(sc) sc.classList.add("on");
   radialOpen = true;
   setRadialActive(radialSel);
+  layoutRadialLabels();
   rPlayOpen();
+  setTimeout(layoutRadialLabels, R_TEMPO.dur + 40);
 }
 function closeRadial(){
   if(!radialOpen) return;
@@ -2986,7 +3012,7 @@ function closeRadial(){
     R_ANIMS.forEach(a => { try{ a.cancel(); }catch(e){} }); R_ANIMS.clear();
     requestAnimationFrame(() => { radial.style.transition = ""; radial.style.opacity = ""; });
   };
-  if(wait) setTimeout(fin, wait); else fin();
+  if(wait) rCloseTimer = setTimeout(() => { rCloseTimer = null; fin(); }, wait); else fin();
 }
 function radialAction(k){
   closeRadial();
@@ -3020,6 +3046,9 @@ document.addEventListener("pointerdown", e => {
   if(radialOpen && !e.target.closest("#radial")) closeRadial();
 }, true);
 document.addEventListener("keydown", e => { if(e.key === "Escape") closeRadial(); });
+const rscrimEl = document.getElementById("rscrim");
+if(rscrimEl) rscrimEl.addEventListener("click", () => closeRadial());
+window.addEventListener("resize", () => { if(radialOpen) layoutRadialLabels(); });
 
 window.__gia = { renderCanvas, buildPDFMulti, doc: () => doc, randomize, render, exportPDF, prefs: () => prefs, sheetCfg, sheetPages, applySheet, setMode };
 
