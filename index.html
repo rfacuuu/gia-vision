@@ -817,7 +817,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.59</div>
+  <div class="foot">v1.60</div>
 </div>
 
 <div id="ctxMenu">
@@ -1432,10 +1432,13 @@ function syncPanelSpace(){
 function shiftCanvas(panelH){
   const stageH = stage.clientHeight;
   const sheetH = fmt().h * scaleK;
-  const avail = Math.max(160, stageH - panelH - 26);
+  const avail = Math.max(160, stageH - panelH - 30);
   const k = panelH > 0 ? Math.min(1, avail / sheetH) : 1;
   canvasK = k;
-  const dy = panelH > 0 ? -(panelH + 14) / 2 : 0;
+  /* centro real de la hoja dentro del stage (medidas de layout, sin transforms) */
+  const cellCenter = activeCell.offsetTop + activeCell.offsetHeight / 2;
+  const want = panelH > 0 ? (stageH - panelH - 14) / 2 : stageH / 2;
+  const dy = want - cellCenter;
   sheetRow.style.transform = "translateY(" + dy.toFixed(1) + "px) scale(" + k.toFixed(4) + ")";
 }
 
