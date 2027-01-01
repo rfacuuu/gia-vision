@@ -740,7 +740,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.54</div>
+  <div class="foot">v1.55</div>
 </div>
 
 <div id="ctxMenu">
@@ -1232,6 +1232,7 @@ const P_GROUPS = {
   capas:      ["Capas"]
 };
 const P_NEEDS_SEL = { img:1, apariencia:1, tamano:1, capas:1 };
+const P_COLS = { apariencia:1, tamano:1, capas:1, mesa:1, random:1, img:2 };
 const P_GLOBAL_GROUPS = { tablero:1, hoja:1, mesa:1 };
 function sectLabel(s){
   const h = s.querySelector("h4"); if(h) return h.textContent.trim();
@@ -1249,7 +1250,7 @@ function applyGroupFilter(){
     s.style.display = keep ? "" : "none";
     if(keep) n++;
   });
-  const cols = Math.max(1, Math.min(4, n || 1));
+  const cols = Math.max(1, Math.min(4, Math.min(n || 1, (panelGroup && P_COLS[panelGroup]) || 4)));
   body.style.gridTemplateColumns = "repeat(" + cols + ",minmax(0,1fr))";
   const w = allowed ? Math.max(300, Math.min(780, cols * 215 + 40)) : (panelGroup ? Math.max(300, Math.min(780, cols * 215 + 40)) : 780);
   panel.style.width = "min(" + w + "px, calc(100vw - 24px))";
@@ -1321,7 +1322,7 @@ function panelGlobal(){
     '<div class="seg" style="margin-top:6px">' +
     '<button class="' + (doc.dots?"on":"") + '" data-dots="1">Con puntos</button>' +
     '<button class="' + (!doc.dots?"on":"") + '" data-dots="0">Lisa</button></div>') + '</div>' +
-  '<div class="sect wide"><h4>Mesa</h4><div class="chips two">' +
+  '<div class="sect"><h4>Mesa</h4><div class="chips two">' +
     ['papel','madera','liso','granulado'].map(k => '<button class="chip ' + ((doc.desk||"papel")===k?"on":"") + '" data-desk="' + k + '">' + ({papel:"Papel",madera:"Madera",liso:"Liso",granulado:"Granulado"}[k]) + '</button>').join("") +
     '</div>' +
     '<p class="hint">Las piezas que sacás de la hoja quedan sobre la mesa. La mesa no se imprime en el PDF.</p></div>' +
@@ -1381,7 +1382,7 @@ function panelImage(it){
       '<button class="' + (it.fitMode==="contain"?"on":"") + '" data-fit="contain">Entera</button></div>' +
     '<div class="mini"><button data-act="fit">Centrar</button><button data-act="natural">Original</button></div>' +
     '<div class="mini"><button data-act="cropAll">Aplicar a todas</button></div></div>' +
-  '<div class="sect wide"><h4>Borde</h4><div class="chips">' +
+  '<div class="sect"><h4>Borde</h4><div class="chips two">' +
     frame("cut","Recorte") + frame("torn","Roto") + frame("round","Redondeado") +
     frame("polaroid","Polaroid") + frame("vintage","Vintage") + frame("none","Sin borde") +
     '</div></div>' +
@@ -1395,12 +1396,12 @@ function panelImage(it){
     '<input type="range" data-k="w" min="0.03" max="1.2" step="0.005" value="' + it.w + '"></div>' +
   '<div class="sect"><h4>Alto <em>' + pct(it.h) + '</em></h4>' +
     '<input type="range" data-k="h" min="0.03" max="1.6" step="0.005" value="' + it.h + '"></div>' +
-  (it.out ? '<div class="sect wide"><h4>Fuera de la hoja</h4><div class="mini">' +
+  (it.out ? '<div class="sect"><h4>Fuera de la hoja</h4><div class="mini">' +
     '<button data-act="toSheet">Volver a la hoja</button></div>' +
     '<p class="hint">Se guarda con el proyecto pero no sale en el PDF.</p></div>' : '') +
-  '<div class="sect wide"><h4>Capas</h4><div class="mini">' +
-    '<button data-act="front-all">Al frente</button><button data-act="front">Adelante</button>' +
-    '<button data-act="back">Atrás</button><button data-act="back-all">Al fondo</button></div>' +
+  '<div class="sect"><h4>Capas</h4><div class="mini">' +
+    '<button data-act="front-all">Al frente</button><button data-act="back-all">Al fondo</button></div>' +
+    '<div class="mini"><button data-act="front">Adelante</button><button data-act="back">Atrás</button></div>' +
     '<div class="mini"><button data-act="dup">Duplicar</button><button data-act="del" class="danger">Borrar</button></div></div>';
 }
 
@@ -1425,7 +1426,7 @@ function panelText(it){
   '<div class="sect"><h4>Color de letra</h4><div class="swatches">' + swatch("ink", INKS, it.ink) + '</div>' +
     '<div class="row" style="margin-top:9px;align-items:center;gap:8px">' +
       '<input type="color" id="inkPick" value="' + it.ink + '" style="width:34px;height:26px;padding:0;border:1px solid var(--line-2);border-radius:7px;background:none"></div></div>' +
-  '<div class="sect wide"><h4>Borde</h4><div class="chips">' +
+  '<div class="sect"><h4>Borde</h4><div class="chips two">' +
     frameBtn("cut","Recorte") + frameBtn("round","Redondeado") + frameBtn("none","Sin borde") + '</div></div>' +
   '<div class="sect"><h4>Giro <em>' + it.rot.toFixed(1) + '°</em></h4>' +
     '<input type="range" data-k="rot" min="-30" max="30" step="0.5" value="' + it.rot + '"></div>' +
