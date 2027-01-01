@@ -653,6 +653,12 @@ body.dark #tip{background:#F4EFE6;color:#26241F;box-shadow:0 8px 22px rgba(0,0,0
 .sheetCell{display:flex;flex-direction:column;align-items:center;gap:10px;flex:0 0 auto;position:relative}
 .sheetLbl{font-size:11px;font-weight:500;letter-spacing:.01em;color:#A6A096;white-space:nowrap}
 .sheetCell.on .sheetLbl{color:var(--accent);font-weight:600}
+.lblAdd{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:7px;
+  padding:0;border:0;border-radius:50%;background:transparent;color:#A6A096;cursor:pointer;
+  vertical-align:-3px;transition:color .16s,background .16s}
+.lblAdd svg{width:11px;height:11px;fill:currentColor;display:block}
+.lblAdd:hover{color:var(--accent);background:rgba(0,156,232,.10)}
+body.dark .lblAdd{color:#8A847A}
 body.dark .sheetLbl{color:#8A847A}
 .ghost{position:relative;background:var(--paper);border-radius:2px;cursor:pointer;
   box-shadow:0 2px 6px rgba(26,25,23,.07),0 14px 30px rgba(26,25,23,.10);overflow:hidden;
@@ -728,7 +734,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
       </div>
     </div>
   </div>
-  <div class="sheetLbl" id="activeLbl">Hoja 1</div>
+  <div class="sheetLbl" id="activeLbl"><span id="activeTxt">Hoja 1</span><button class="lblAdd" id="btnAddSheet" type="button" title="Agregar hoja" aria-label="Agregar hoja"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-plus"/></svg></button></div>
   </div>
   </div>
 </div>
@@ -814,7 +820,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.70</div>
+  <div class="foot">v1.71</div>
 </div>
 
 <div id="ctxMenu">
@@ -1119,6 +1125,17 @@ function centerActiveX(smooth){
 }
 function sheetRowScroll(){ centerActiveX(true); }
 
+/* el botón de agregar hoja se muestra sólo si entra completo en el cuadro */
+function syncAddCell(){
+  const cell = sheetRow.querySelector(".addCell");
+  if(!cell) return;
+  const sr = stage.getBoundingClientRect(), r = cell.getBoundingClientRect();
+  const fits = r.width > 0 && r.left >= sr.left - 1 && r.right <= sr.right + 1;
+  cell.style.visibility = fits ? "" : "hidden";
+}
+const btnAddSheet = document.getElementById("btnAddSheet");
+if(btnAddSheet) btnAddSheet.addEventListener("click", ev => { ev.stopPropagation(); addSheet(); });
+
 function goSheet(i){
   const t = clamp(i, 0, sheetCount() - 1);
   if(t === doc.active) return;
@@ -1229,7 +1246,8 @@ function renderSheets(){
   lb.className = "sheetLbl"; lb.textContent = "Agregar hoja";
   cell.appendChild(b); cell.appendChild(lb);
   sheetRow.appendChild(cell);
-  activeLbl.textContent = n > 1 ? ("Hoja " + (doc.active + 1) + " de " + n) : "Hoja 1";
+  const activeTxt = document.getElementById("activeTxt");
+  if(activeTxt) activeTxt.textContent = n > 1 ? ("Hoja " + (doc.active + 1) + " de " + n) : "Hoja 1";
 
   /* aire justo para que la primera y la última celda puedan llegar al centro */
   const cells = [...sheetRow.children];
@@ -1246,7 +1264,7 @@ function renderSheets(){
     const prev = centerSig.split("|");
     const smooth = prev.length === 5 && (prev[0] !== String(doc.active) || prev[1] !== String(n));
     centerSig = sig;
-    requestAnimationFrame(() => centerActiveX(smooth));
+    requestAnimationFrame(() => { centerActiveX(smooth); syncAddCell(); });
   } else {
     /* reconstruir la fila no debe mover el scroll que hizo la persona */
     const max = Math.max(0, stage.scrollWidth - stage.clientWidth);
@@ -1256,6 +1274,7 @@ function renderSheets(){
       stage.scrollLeft = Math.min(keepX, max);
       stage.style.scrollBehavior = pb;
     }
+    syncAddCell();
   }
 }
 
@@ -1494,7 +1513,7 @@ function shiftCanvas(panelH){
   if(kChanged || panelChanged){
     centerActiveX(false);
     clearTimeout(shiftCanvas._t);
-    shiftCanvas._t = setTimeout(() => centerActiveX(false), reduceMotion() ? 0 : 360);
+    shiftCanvas._t = setTimeout(() => { centerActiveX(false); syncAddCell(); }, reduceMotion() ? 0 : 360);
   }
 }
 
