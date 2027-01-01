@@ -229,7 +229,7 @@ textarea:focus{border-color:rgba(26,25,23,.32)}
   transition:opacity .45s ease, visibility .45s;
 }
 #intro.gone{opacity:0;visibility:hidden}
-#intro .bfly{position:relative;width:92px;height:92px;margin-bottom:-12px;perspective:820px;transform-style:preserve-3d;
+#intro .bfly{position:relative;width:104px;height:104px;margin-bottom:-14px;perspective:900px;transform-style:preserve-3d;
   animation:giaIn .85s cubic-bezier(.2,.7,.3,1) both, giaFloat 7.5s ease-in-out .95s infinite}
 #intro .bfly::before{content:"";position:absolute;inset:-36%;border-radius:50%;z-index:-1;
   background:radial-gradient(circle,rgba(2,193,255,.22) 0%,rgba(2,193,255,0) 62%);
@@ -238,6 +238,8 @@ textarea:focus{border-color:rgba(26,25,23,.32)}
 #intro .bfly .body{transform-origin:50% 50%;animation:giaBody 5.2s ease-in-out infinite}
 #intro .bfly .w{transform-origin:50% 50%;will-change:transform;animation:giaFlapL 5.2s linear infinite}
 #intro .bfly .wr{animation-name:giaFlapR}
+#intro .bfly:hover .w{animation-duration:2.1s}
+#intro .bfly:hover::before{opacity:.9}
 @keyframes giaFlapL{
   0%{transform:rotateY(0deg);filter:drop-shadow(0 3px 9px rgba(2,193,255,.22));animation-timing-function:cubic-bezier(.42,0,.58,1)}
   20%{transform:rotateY(-54deg);filter:drop-shadow(0 2px 5px rgba(2,193,255,.10)) brightness(.97);animation-timing-function:cubic-bezier(.25,0,.4,1)}
