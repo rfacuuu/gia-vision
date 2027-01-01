@@ -629,6 +629,34 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
 @media (max-width:820px){ #panel{width:calc(100vw - 16px)} #panel .p-body{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding:14px} #panel .p-body .sect.wide{grid-column:span 2} }
 #toast{bottom:calc(var(--stage-bottom,70px) + 14px)}
 
+/* ---------- hojas en fila ---------- */
+#stage{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scroll-behavior:smooth;justify-content:flex-start}
+#stage::-webkit-scrollbar{height:9px}
+#stage::-webkit-scrollbar-track{background:transparent}
+#stage::-webkit-scrollbar-thumb{background:rgba(26,25,23,.16);border-radius:9px;border:3px solid transparent;background-clip:content-box}
+body.dark #stage::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);background-clip:content-box}
+#sheetRow{display:flex;align-items:center;gap:30px;padding:0 70px;min-width:max-content;margin:auto}
+.sheetCell{display:flex;flex-direction:column;align-items:center;gap:10px;flex:0 0 auto;position:relative}
+.sheetLbl{font-size:11px;font-weight:500;letter-spacing:.01em;color:#A6A096;white-space:nowrap}
+.sheetCell.on .sheetLbl{color:var(--accent);font-weight:600}
+body.dark .sheetLbl{color:#8A847A}
+.ghost{position:relative;background:var(--paper);border-radius:2px;cursor:pointer;
+  box-shadow:0 2px 6px rgba(26,25,23,.07),0 14px 30px rgba(26,25,23,.10);overflow:hidden;
+  transition:transform .18s ease,box-shadow .18s ease}
+.ghost:hover{transform:translateY(-3px);box-shadow:0 4px 10px rgba(26,25,23,.10),0 22px 42px rgba(26,25,23,.17)}
+.ghost i.m{position:absolute;background:rgba(26,25,23,.15);border-radius:1px;display:block}
+.ghost i.m.t{background:rgba(26,25,23,.26)}
+.ghostX{position:absolute;top:-8px;right:-8px;width:21px;height:21px;border-radius:50%;border:1px solid rgba(26,25,23,.14);
+  background:#fff;display:none;align-items:center;justify-content:center;font-size:13px;line-height:1;color:#7C766C;
+  cursor:pointer;z-index:4;padding:0;font-family:inherit}
+.ghostCell:hover .ghostX{display:flex}
+.ghostX:hover{color:#B4432F;border-color:rgba(180,67,47,.4)}
+.addSheet{border:1.5px dashed rgba(26,25,23,.18);border-radius:3px;background:transparent;display:flex;
+  align-items:center;justify-content:center;cursor:pointer;color:#9A948A;padding:0;transition:border-color .16s,color .16s,background .16s}
+.addSheet:hover{border-color:var(--accent);color:var(--accent);background:rgba(90,140,255,.04)}
+body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
+@media (max-width:820px){ #sheetRow{gap:18px;padding:0 22px} }
+
 </style>
 </head>
 <body>
@@ -661,6 +689,8 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
 </header>
 
 <div id="stage">
+  <div id="sheetRow">
+  <div id="activeCell" class="sheetCell on">
   <div id="boardWrap">
     <div id="board">
       <div id="empty">
@@ -668,6 +698,9 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
         <div class="sub">Clic derecho en la hoja para más opciones, o doble clic para elegir archivos</div>
       </div>
     </div>
+  </div>
+  <div class="sheetLbl" id="activeLbl">Hoja 1</div>
+  </div>
   </div>
 </div>
 
@@ -740,7 +773,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.55</div>
+  <div class="foot">v1.56</div>
 </div>
 
 <div id="ctxMenu">
@@ -837,7 +870,7 @@ const PHRASES = [
 /* ============ estado ============ */
 const LS = "gia.board.v1";
 const LS_PREFS = "gia.prefs.v1";
-let doc = { v:2, format:"a4", bg:"papel", desk:"papel", deskImg:null, dots:false, pages:1, chaos:0.55, items:[], z:1, mode:"board", sheet:{ cols:3, gap:2.4, size:100, page:0, guides:true } };
+let doc = { v:2, format:"a4", bg:"papel", desk:"papel", deskImg:null, dots:false, pages:1, chaos:0.55, items:[], z:1, mode:"board", active:0, sheetN:1, sheet:{ cols:3, gap:2.4, size:100, page:0, guides:true } };
 let prefs = { theme:"light", colors:[] };
 let selId = null;
 let scaleK = 1;
@@ -846,6 +879,9 @@ let undoStack = [], redoStack = [];
 
 const board = document.getElementById("board");
 const wrap = document.getElementById("boardWrap");
+const sheetRow = document.getElementById("sheetRow");
+const activeCell = document.getElementById("activeCell");
+const activeLbl = document.getElementById("activeLbl");
 const stage = document.getElementById("stage");
 const panel = document.getElementById("panel");
 const toastEl = document.getElementById("toast");
@@ -854,6 +890,8 @@ const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const uid = () => Math.random().toString(36).slice(2,9);
 const fmt = () => FORMATS[doc.format] || FORMATS.a4;
 const byId = id => doc.items.find(i => i.id === id);
+const sheetCount = () => Math.max(1, doc.sheetN || 1);
+const pageItems = () => doc.items.filter(i => (i.page || 0) === (doc.active || 0));
 const sel = () => byId(selId);
 
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -880,11 +918,13 @@ function toast(msg){
 }
 
 /* ============ historial ============ */
-function snapshot(){ return JSON.stringify({ format:doc.format, bg:doc.bg, desk:doc.desk, deskImg:doc.deskImg, chaos:doc.chaos, items:doc.items, z:doc.z }); }
+function snapshot(){ return JSON.stringify({ format:doc.format, bg:doc.bg, desk:doc.desk, deskImg:doc.deskImg, chaos:doc.chaos, items:doc.items, z:doc.z, active:doc.active, sheetN:doc.sheetN }); }
 function pushUndo(){ undoStack.push(snapshot()); if(undoStack.length>24) undoStack.shift(); redoStack.length = 0; }
 function applySnap(s){
   const d = JSON.parse(s);
   doc.format = d.format; doc.bg = d.bg; doc.desk = d.desk || "papel"; doc.deskImg = d.deskImg || null; doc.chaos = d.chaos; doc.items = d.items; doc.z = d.z;
+  if(d.active !== undefined) doc.active = d.active;
+  if(d.sheetN !== undefined) doc.sheetN = d.sheetN;
   if(!byId(selId)) selId = null;
   render(); save();
 }
@@ -933,10 +973,13 @@ function load(){
     if(d && Array.isArray(d.items)){
       doc = Object.assign(doc, d);
       doc.items.forEach(migrateItem);
+      doc.sheetN = Math.max(1, doc.sheetN || 1);
+      doc.active = Math.min(Math.max(0, doc.active || 0), doc.sheetN - 1);
     }
   } catch(e){}
 }
 function migrateItem(it){
+  if(it.page === undefined || it.page === null) it.page = 0;
   if(it.frame === "recorte") it.frame = "cut";
   else if(it.frame === "marco") it.frame = "polaroid";
   if(!it.frame) it.frame = "cut";
@@ -995,16 +1038,109 @@ const els = new Map();
 
 function layout(){
   const f = fmt();
-  const cs = getComputedStyle(stage);
-  const padX = window.innerWidth < 820 ? 14 : 90;
-  const padY = window.innerWidth < 820 ? 22 : 64;
-  const availW = Math.max(120, stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - padX);
-  const availH = Math.max(120, stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - padY);
-  scaleK = Math.min(availW / f.w, availH / f.h);
-  wrap.style.width = f.w + "px";
-  wrap.style.height = f.h + "px";
-  wrap.style.transform = "scale(" + scaleK.toFixed(4) + ")";
+  const n = sheetCount();
+  const mob = window.innerWidth < 820;
+  const padX = mob ? 14 : 56;
+  const padY = mob ? 26 : 62;
+  const ghostF = mob ? 0.34 : 0.5;
+  const gaps = n > 1 ? (n - 1) * (mob ? 18 : 30) + 8 : 0;
+  const availW = Math.max(120, stage.clientWidth - padX * 2 - gaps);
+  const availH = Math.max(120, stage.clientHeight - padY);
+  scaleK = Math.min(availW / (f.w * (1 + (n - 1) * ghostF)), availH / f.h);
+  wrap.style.width = Math.round(f.w * scaleK) + "px";
+  wrap.style.height = Math.round(f.h * scaleK) + "px";
+  board.style.transformOrigin = "0 0";
+  board.style.transform = "scale(" + scaleK.toFixed(4) + ")";
   board.style.setProperty("--inv", (1/scaleK).toFixed(4));
+}
+
+function sheetRowScroll(){
+  const r = activeCell.getBoundingClientRect(), st = stage.getBoundingClientRect();
+  const left = stage.scrollLeft + (r.left - st.left) - (st.width - r.width) / 2;
+  stage.scrollTo({ left: Math.max(0, left), behavior:"smooth" });
+}
+function goSheet(i){
+  const t = clamp(i, 0, sheetCount() - 1);
+  if(t === doc.active) return;
+  doc.active = t; selId = null; cropId = null;
+  render(); save();
+  requestAnimationFrame(sheetRowScroll);
+}
+function addSheet(){
+  pushUndo();
+  doc.sheetN = sheetCount() + 1;
+  doc.active = doc.sheetN - 1;
+  selId = null; cropId = null;
+  render(); save();
+  requestAnimationFrame(sheetRowScroll);
+  toast("Hoja " + doc.sheetN + " agregada");
+}
+function delSheet(i){
+  const n = sheetCount();
+  if(n <= 1) return;
+  pushUndo();
+  const target = i > 0 ? i - 1 : 0;
+  doc.items.forEach(it => {
+    const p = it.page || 0;
+    if(p === i) it.page = target;
+    else if(p > i) it.page = p - 1;
+  });
+  doc.sheetN = n - 1;
+  if(doc.active === i) doc.active = target;
+  else if(doc.active > i) doc.active -= 1;
+  doc.active = clamp(doc.active, 0, doc.sheetN - 1);
+  selId = null; cropId = null;
+  render(); save();
+  toast("Hoja " + (i + 1) + " borrada");
+}
+function ghostCell(i, gw, gh){
+  const f = fmt();
+  const cell = document.createElement("div");
+  cell.className = "sheetCell ghostCell";
+  const g = document.createElement("div");
+  g.className = "ghost";
+  g.style.width = gw + "px"; g.style.height = gh + "px";
+  doc.items.filter(it => (it.page || 0) === i && !it.hidden).forEach(it => {
+    const gm = geom(it);
+    const m = document.createElement("i");
+    m.className = "m" + (it.type === "text" ? " t" : "");
+    const w = Math.max(3, gm.w / f.w * gw), h = Math.max(2, gm.h / f.h * gh);
+    m.style.cssText = "left:" + (it.x * gw - w / 2).toFixed(1) + "px;top:" + (it.y * gh - h / 2).toFixed(1) +
+      "px;width:" + w.toFixed(1) + "px;height:" + h.toFixed(1) + "px;transform:rotate(" + it.rot + "deg)";
+    g.appendChild(m);
+  });
+  g.addEventListener("click", () => goSheet(i));
+  const x = document.createElement("button");
+  x.className = "ghostX"; x.type = "button"; x.textContent = "×"; x.title = "Borrar hoja " + (i + 1);
+  x.addEventListener("click", ev => { ev.stopPropagation(); delSheet(i); });
+  cell.appendChild(g); cell.appendChild(x);
+  const lb = document.createElement("div");
+  lb.className = "sheetLbl"; lb.textContent = "Hoja " + (i + 1);
+  cell.appendChild(lb);
+  return cell;
+}
+function renderSheets(){
+  const f = fmt(), n = sheetCount();
+  const k = window.innerWidth < 820 ? 0.34 : 0.5;
+  const gw = Math.round(f.w * scaleK * k), gh = Math.round(f.h * scaleK * k);
+  [...sheetRow.children].forEach(c => { if(c !== activeCell) c.remove(); });
+  for(let i = 0; i < n; i++){
+    if(i === doc.active){ sheetRow.appendChild(activeCell); continue; }
+    sheetRow.appendChild(ghostCell(i, gw, gh));
+  }
+  const cell = document.createElement("div");
+  cell.className = "sheetCell addCell";
+  const b = document.createElement("button");
+  b.className = "addSheet"; b.type = "button";
+  b.style.width = gw + "px"; b.style.height = gh + "px";
+  b.title = "Agregar una hoja";
+  b.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true" style="width:20px;height:20px;fill:currentColor"><use href="#ph-plus"/></svg>';
+  b.addEventListener("click", addSheet);
+  const lb = document.createElement("div");
+  lb.className = "sheetLbl"; lb.textContent = "Agregar hoja";
+  cell.appendChild(b); cell.appendChild(lb);
+  sheetRow.appendChild(cell);
+  activeLbl.textContent = n > 1 ? ("Hoja " + (doc.active + 1) + " de " + n) : "Hoja 1";
 }
 
 let newIds = [];
@@ -1041,7 +1177,7 @@ function renderBoard(){
   layout();
 
   const seen = new Set();
-  doc.items.forEach(it => {
+  pageItems().forEach(it => {
     seen.add(it.id);
     let el = els.get(it.id);
     if(!el){ el = buildEl(it); els.set(it.id, el); board.appendChild(el); }
@@ -1052,7 +1188,8 @@ function renderBoard(){
   [...els.keys()].forEach(id => { if(!seen.has(id)){ els.get(id).remove(); els.delete(id); } });
 
   const empty = document.getElementById("empty");
-  empty.style.display = doc.items.length ? "none" : "flex";
+  empty.style.display = pageItems().length ? "none" : "flex";
+  renderSheets();
 }
 
 function buildEl(it){
@@ -1331,10 +1468,15 @@ function panelGlobal(){
     '<h4>Sombra en todo</h4><div class="seg">' +
     '<button class="' + (allShadow?"on":"") + '" data-shadow-all="1">Con sombra</button>' +
     '<button class="' + (!allShadow?"on":"") + '" data-shadow-all="0">Sin sombra</button></div>') + '</div>' +
+  '<div class="sect"><h4>Hojas <em>' + sheetCount() + '</em></h4>' +
+    '<div class="mini"><button data-act="addsheet">Agregar hoja</button>' +
+    (sheetCount() > 1 ? '<button data-act="delsheet">Borrar hoja</button>' : '') + '</div>' +
+    '<p class="hint">Cada hoja es una página del PDF. Se cambia tocando la hoja de al lado.</p></div>' +
+  (sheetCount() > 1 ? '' :
   '<div class="sect"><h4>Páginas al imprimir <em>' + (doc.pages>1 ? doc.pages + " hojas" : "1 hoja") + '</em></h4>' +
     '<div class="chips">' +
     [1,2,4,6].map(n => '<button class="chip ' + (doc.pages===n?"on":"") + '" data-pages="' + n + '">' + (n===1?"1":n===2?"1x2":n===4?"2x2":"2x3") + '</button>').join("") +
-    '</div><p class="hint">Con más de una hoja el PDF sale en varias A4 con marcas de corte.</p></div>' +
+    '</div><p class="hint">Con más de una hoja el PDF sale en varias A4 con marcas de corte.</p></div>') +
   '<div class="sect"><h4>Caos <em>' + pct(doc.chaos) + '</em></h4>' +
     '<input type="range" data-k="chaos" min="0" max="1" step="0.01" value="' + doc.chaos + '"></div>' +
   '<div class="sect"><h4>Tamaño <em>100%</em></h4>' +
@@ -1895,6 +2037,8 @@ panel.addEventListener("click", e => {
       return;
     }
     if(d.act === "reroll"){ randomize(); renderPanel(); return; }
+    if(d.act === "addsheet"){ addSheet(); renderPanel(); return; }
+    if(d.act === "delsheet"){ delSheet(doc.active); renderPanel(); return; }
     if(d.act === "front"){ layer(it, "up"); return; }
     if(d.act === "front-all"){ layer(it, "top"); return; }
     if(d.act === "back"){ layer(it, "down"); return; }
@@ -2198,9 +2342,9 @@ const STRUCT_FN = {hero:structHero, denso:structDenso, diagonal:structDiagonal, 
 
 function randomize(){
   /* solo lo que esta dentro de la hoja: lo que esta sobre la mesa no se toca */
-  const inside = doc.items.filter(it => !it.out && !it.hidden);
+  const inside = pageItems().filter(it => !it.out && !it.hidden);
   if(!inside.length){
-    toast(doc.items.length ? "Nada adentro de la hoja para reacomodar" : "Primero pegá alguna imagen");
+    toast(pageItems().length ? "Nada adentro de la hoja para reacomodar" : "Primero pegá alguna imagen");
     return;
   }
   pushUndo();
@@ -2278,7 +2422,7 @@ function addTextItem(opts){
     x: clamp(0.5 + Math.cos(ang)*rad, 0.15, 0.85),
     y: clamp(0.5 + Math.sin(ang)*rad*(f.w/f.h), 0.15, 0.85),
     rot: Math.round((Math.random()*2-1)*7*10)/10,
-    size: 0.042, tape: Math.random() > 0.35, frame:"cut",
+    size: 0.042, tape: Math.random() > 0.35, frame:"cut", page: doc.active || 0,
     shadow: true, z: ++doc.z, seed: Math.floor(Math.random()*1e9)
   };
   doc.items.push(it);
@@ -2299,7 +2443,7 @@ function addImageItem(src, iw, ih){
     x: clamp(0.5 + Math.cos(ang)*rad, 0.18, 0.82),
     y: clamp(0.5 + Math.sin(ang)*rad*(f.w/f.h), 0.18, 0.82),
     w: w, h: h, baseW: w, baseH: h, rot: Math.round((Math.random()*2-1)*5*10)/10,
-    zoom: 1, ox: 0, oy: 0, fitMode: "cover", frame: "cut", tape: Math.random() > 0.55,
+    zoom: 1, ox: 0, oy: 0, fitMode: "cover", frame: "cut", tape: Math.random() > 0.55, page: doc.active || 0,
     shadow: true, z: ++doc.z, seed: Math.floor(Math.random()*1e9)
   };
   doc.items.push(it);
@@ -2311,7 +2455,7 @@ function duplicate(){
   pushUndo();
   const copy = JSON.parse(JSON.stringify(it));
   copy.id = uid(); copy.x = clamp(it.x+0.03, 0.05, 0.95); copy.y = clamp(it.y+0.03, 0.05, 0.95);
-  copy.z = ++doc.z; copy.seed = Math.floor(Math.random()*1e9);
+  copy.z = ++doc.z; copy.seed = Math.floor(Math.random()*1e9); copy.page = doc.active || 0;
   doc.items.push(copy); selId = copy.id;
   render(); save();
 }
@@ -2536,7 +2680,7 @@ function renderCanvas(mult){
       }
     }
   }
-  doc.items.filter(it => !it.out).slice().sort((a,b) => a.z - b.z).forEach(it => drawItem(g, it, W, H, mult));
+  pageItems().filter(it => !it.out).slice().sort((a,b) => a.z - b.z).forEach(it => drawItem(g, it, W, H, mult));
   g.fillStyle = grain(g);
   g.fillRect(0,0,W,H);
   return c;
@@ -2609,6 +2753,28 @@ async function exportPDF(){
   if(doc.mode === "sheet") return exportSheetPDF();
   await ensureFonts();
   const f = fmt();
+  const sheets = sheetCount();
+  if(sheets > 1){
+    const prev = doc.active, jpegs = [];
+    let tw = 0, th = 0;
+    try {
+      for(let p = 0; p < sheets; p++){
+        doc.active = p; renderBoard();
+        const c = renderCanvas(Math.min(2.4, 3000 / f.w));
+        tw = c.width; th = c.height;
+        jpegs.push(b64ToBytes(c.toDataURL("image/jpeg", 0.93).split(",")[1]));
+      }
+    } catch(e){
+      doc.active = prev; render();
+      toast("Una imagen no permite exportar. Volvé a pegarla"); return;
+    }
+    doc.active = prev; render();
+    const pw = f.wmm * 72 / 25.4, ph = f.hmm * 72 / 25.4;
+    const blob = buildPDFMulti(jpegs, pw, ph, tw, th);
+    download("gia-" + doc.format + "-" + sheets + "-hojas.pdf", blob);
+    toast("PDF de " + sheets + " hojas listo, en orden");
+    return;
+  }
   const pages = doc.pages || 1;
   const grid = pages === 2 ? [1,2] : pages === 4 ? [2,2] : pages === 6 ? [2,3] : [1,1];
   const cols = grid[0], rows = grid[1];
