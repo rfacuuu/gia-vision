@@ -615,11 +615,10 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
   background:rgba(255,255,255,.94);color:#2C2925;
   box-shadow:0 2px 6px rgba(26,25,23,.10),0 10px 24px rgba(26,25,23,.13);
   border:1px solid rgba(255,255,255,.85);
-  transform:translate(-50%,-50%) scale(.5);opacity:0;
-  transition:transform .28s cubic-bezier(.2,.9,.25,1),opacity .2s,box-shadow .18s,background .18s;
+  transform:translate(-50%,-50%);
+  transition:box-shadow .18s,background .18s;
 }
 body.dark #radial button{background:rgba(38,37,35,.95);color:#EDE9E1;border-color:rgba(255,255,255,.1)}
-#radial.open button{transform:translate(-50%,-50%) scale(1);opacity:1}
 #radial .r-w{width:56px;height:56px;background:#fff;border-color:transparent;
   box-shadow:0 1px 2px rgba(26,25,23,.07),0 8px 18px rgba(26,25,23,.13)}
 #radial .r-w svg{width:22px;height:22px;opacity:.72}
@@ -629,7 +628,7 @@ body.dark #radial button{background:rgba(38,37,35,.95);color:#EDE9E1;border-colo
 #radial .r-w.active{background:rgba(255,255,255,1);box-shadow:0 0 0 2px rgba(0,158,240,.35),0 10px 26px rgba(26,25,23,.16)}
 body.dark #radial .r-w.active{background:rgba(48,47,44,.98);box-shadow:0 0 0 2px rgba(0,158,240,.5),0 10px 26px rgba(0,0,0,.5)}
 #radial .r-center{
-  left:280px;top:236px;width:104px;height:104px;
+  left:280px;top:236px;width:104px;height:104px;transform:translate(-50%,-50%);
   background:linear-gradient(180deg,#5BDDFF,#00A6E8);color:#fff;border-color:transparent;
   box-shadow:0 2px 6px rgba(0,166,232,.28),0 14px 30px rgba(0,166,232,.26);
 }
@@ -657,7 +656,7 @@ body.dark #radial .r-sw{border-color:rgba(255,255,255,.22)}
   opacity:0;transition:opacity .18s ease,transform .2s ease;
 }
 body.dark #radial .r-panel{background:rgba(30,29,27,.98);border-color:rgba(255,255,255,.08)}
-#radial.open .r-panel{opacity:1;transform:translateY(0)}
+#radial.open .r-panel{opacity:1;transform:translateY(0);transition-delay:.2s}
 #radial .r-panel h6{margin:0 0 9px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:600}
 #radial .r-panel .rp-row{display:flex;gap:6px;flex-wrap:wrap}
 #radial .r-panel .rp-btn{position:static;transform:none;opacity:1;width:auto;height:30px;padding:0 11px;border-radius:8px;font-size:12px;font-weight:500;
@@ -764,7 +763,7 @@ body.dark #radial .r-panel .rp-btn{background:rgba(255,255,255,.09);color:#EDE9E
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.25</div>
+  <div class="foot">v1.26</div>
 </div>
 
 <div id="ctxMenu">
@@ -2863,23 +2862,27 @@ const rHint = radial.querySelector(".r-hint");
 function rHintShow(t){ if(!rHint) return; rHint.textContent = t; rHint.classList.add("on"); }
 function rHintHide(){ if(rHint) rHint.classList.remove("on"); }
 function rPolar(r, deg){ const a = deg*Math.PI/180; return [CX + Math.sin(a)*r, CY - Math.cos(a)*r]; }
+function rRest(b, r, deg){
+  b.style.left = CX + "px"; b.style.top = CY + "px";
+  b.style.transform = "translate(-50%,-50%) rotate(" + deg + "deg) translateY(" + (-r) + "px) rotate(" + (-deg) + "deg)";
+  b.dataset.r = r; b.dataset.deg = deg;
+}
+const RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const R_ANIMS = new Map();
+const R_TEMPO = { dur: 430, ring: 210, ease: "cubic-bezier(.22,.61,.36,1)" };
 R_ACTS.forEach((a, i) => {
-  const p = rPolar(120, -76 + i*38);
   const b = document.createElement("button");
-  b.className = "r-w"; b.dataset.act = a.k; b.dataset.d = i*28;
+  b.className = "r-w"; b.dataset.act = a.k;
   b.title = a.label; b.setAttribute("aria-label", a.label);
-  b.style.left = p[0] + "px"; b.style.top = p[1] + "px";
-  b.style.transitionDelay = (i*28) + "ms";
+  rRest(b, 120, -76 + i*38);
   b.innerHTML = '<svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#' + a.icon + '"/></svg>';
   rArc.appendChild(b);
 });
 R_RING.forEach((a, i) => {
-  const p = rPolar(206, -82 + i*32.8);
   const b = document.createElement("button");
-  b.className = "r-sw"; b.dataset.ring = a.k; b.dataset.d = 60 + i*20;
+  b.className = "r-sw"; b.dataset.ring = a.k;
   b.title = a.label; b.setAttribute("aria-label", a.label);
-  b.style.left = p[0] + "px"; b.style.top = p[1] + "px";
-  b.style.transitionDelay = (60 + i*20) + "ms";
+  rRest(b, 206, -82 + i*32.8);
   const f = document.createElement("span");
   f.className = "sw-fill" + (a.card ? (" " + a.card) : "");
   f.style.background = a.fill;
@@ -2921,21 +2924,62 @@ function setRadialActive(k){
   ringState();
 }
 let radialOpen = false;
+function rSweep(el, opts){
+  if(!el || RM) return null;
+  const r = parseFloat(el.dataset.r || 0), deg = parseFloat(el.dataset.deg || 0);
+  const a0 = opts.from, r0 = r * (opts.startR === undefined ? .5 : opts.startR), s0 = opts.startS === undefined ? .55 : opts.startS;
+  const kf = [
+    { transform: "translate(-50%,-50%) rotate(" + a0 + "deg) translateY(" + (-r0) + "px) rotate(" + (-a0) + "deg) scale(" + s0 + ")", opacity: 0 },
+    { transform: "translate(-50%,-50%) rotate(" + deg + "deg) translateY(" + (-r) + "px) rotate(" + (-deg) + "deg) scale(1)", opacity: 1 }
+  ];
+  const an = el.animate(kf, { duration: R_TEMPO.dur, delay: opts.delay || 0, easing: R_TEMPO.ease, fill: "forwards" });
+  R_ANIMS.set(el, an);
+  return an;
+}
+function rPlayOpen(){
+  R_ANIMS.forEach(a => { try{ a.cancel(); }catch(e){} });
+  R_ANIMS.clear();
+  if(RM) return;
+  const c = radial.querySelector(".r-center");
+  if(c){
+    const an = c.animate([{ transform: "translate(-50%,-50%) scale(.32)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1 }],
+      { duration: R_TEMPO.dur, easing: R_TEMPO.ease, fill: "forwards" });
+    R_ANIMS.set(c, an);
+  }
+  [].slice.call(rArc.children).forEach(b => rSweep(b, { from: -76 }));
+  [].slice.call(rRing.children).forEach(b => rSweep(b, { from: -82, delay: R_TEMPO.ring, startR: .62 }));
+}
+function rPlayClose(){
+  if(RM || !R_ANIMS.size){ return 0; }
+  let max = 0;
+  R_ANIMS.forEach(a => { try{ a.reverse(); max = Math.max(max, a.effect.getTiming().duration + (a.effect.getTiming().delay || 0)); }catch(e){} });
+  return 420;
+}
 function openRadial(x, y){
   const W = 560, H = 460;
   const left = Math.max(8, Math.min(window.innerWidth - W - 8, x - CX));
   const top = Math.max(8, Math.min(window.innerHeight - H - 8, y - CY));
   radial.style.left = left + "px"; radial.style.top = top + "px";
+  radial.style.pointerEvents = "auto"; radial.style.opacity = "";
   radial.classList.add("open"); radial.setAttribute("aria-hidden", "false");
   const sc = document.getElementById("rscrim"); if(sc) sc.classList.add("on");
   radialOpen = true;
+  rPlayOpen();
   setRadialActive("random");
 }
 function closeRadial(){
   if(!radialOpen) return;
-  radial.classList.remove("open"); radial.setAttribute("aria-hidden", "true");
-  const sc = document.getElementById("rscrim"); if(sc) sc.classList.remove("on");
   radialOpen = false;
+  radial.style.pointerEvents = "none";
+  const sc = document.getElementById("rscrim"); if(sc) sc.classList.remove("on");
+  const wait = rPlayClose();
+  const fin = () => {
+    radial.style.transition = "none"; radial.style.opacity = "0";
+    radial.classList.remove("open"); radial.setAttribute("aria-hidden", "true");
+    R_ANIMS.forEach(a => { try{ a.cancel(); }catch(e){} }); R_ANIMS.clear();
+    requestAnimationFrame(() => { radial.style.transition = ""; radial.style.opacity = ""; });
+  };
+  if(wait) setTimeout(fin, wait); else fin();
 }
 function applyRing(k){
   if(k === "papel"){ doc.bg = "papel"; }
