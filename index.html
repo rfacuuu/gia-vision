@@ -229,15 +229,39 @@ textarea:focus{border-color:rgba(26,25,23,.32)}
   transition:opacity .45s ease, visibility .45s;
 }
 #intro.gone{opacity:0;visibility:hidden}
-#intro .bfly{position:relative;width:86px;height:86px;margin-bottom:-10px;perspective:760px}
-#intro .bfly svg{position:absolute;inset:0;width:100%;height:100%}
-#intro .bfly .w{transform-origin:50% 50%;will-change:transform;animation:giaFlap 2.6s cubic-bezier(.45,.05,.55,.95) infinite}
-#intro .bfly .wl{animation-name:giaFlapL}
+#intro .bfly{position:relative;width:92px;height:92px;margin-bottom:-12px;perspective:820px;transform-style:preserve-3d;
+  animation:giaIn .85s cubic-bezier(.2,.7,.3,1) both, giaFloat 7.5s ease-in-out .95s infinite}
+#intro .bfly::before{content:"";position:absolute;inset:-36%;border-radius:50%;z-index:-1;
+  background:radial-gradient(circle,rgba(2,193,255,.22) 0%,rgba(2,193,255,0) 62%);
+  animation:giaGlow 5.2s ease-in-out infinite}
+#intro .bfly svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#intro .bfly .body{transform-origin:50% 50%;animation:giaBody 5.2s ease-in-out infinite}
+#intro .bfly .w{transform-origin:50% 50%;will-change:transform;animation:giaFlapL 5.2s linear infinite}
 #intro .bfly .wr{animation-name:giaFlapR}
-@keyframes giaFlapL{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(-46deg)}}
-@keyframes giaFlapR{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(46deg)}}
-@media (prefers-reduced-motion: reduce){#intro .bfly .w{animation:none}}
-#intro .bfly .body{position:absolute;inset:0}
+@keyframes giaFlapL{
+  0%{transform:rotateY(0deg);filter:drop-shadow(0 3px 9px rgba(2,193,255,.22));animation-timing-function:cubic-bezier(.42,0,.58,1)}
+  20%{transform:rotateY(-54deg);filter:drop-shadow(0 2px 5px rgba(2,193,255,.10)) brightness(.97);animation-timing-function:cubic-bezier(.25,0,.4,1)}
+  36%{transform:rotateY(-3deg);filter:drop-shadow(0 3px 10px rgba(2,193,255,.24));animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  46%{transform:rotateY(0deg);animation-timing-function:cubic-bezier(.42,0,.58,1)}
+  60%{transform:rotateY(-22deg);animation-timing-function:cubic-bezier(.3,0,.5,1)}
+  72%,100%{transform:rotateY(0deg);filter:drop-shadow(0 3px 9px rgba(2,193,255,.22))}
+}
+@keyframes giaFlapR{
+  0%{transform:rotateY(0deg);filter:drop-shadow(0 3px 9px rgba(2,193,255,.22));animation-timing-function:cubic-bezier(.42,0,.58,1)}
+  20%{transform:rotateY(54deg);filter:drop-shadow(0 2px 5px rgba(2,193,255,.10)) brightness(.97);animation-timing-function:cubic-bezier(.25,0,.4,1)}
+  36%{transform:rotateY(3deg);filter:drop-shadow(0 3px 10px rgba(2,193,255,.24));animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  46%{transform:rotateY(0deg);animation-timing-function:cubic-bezier(.42,0,.58,1)}
+  60%{transform:rotateY(22deg);animation-timing-function:cubic-bezier(.3,0,.5,1)}
+  72%,100%{transform:rotateY(0deg);filter:drop-shadow(0 3px 9px rgba(2,193,255,.22))}
+}
+@keyframes giaBody{0%,100%{transform:scale(1)}20%{transform:scale(1.08)}36%{transform:scale(.99)}46%{transform:scale(1)}60%{transform:scale(1.03)}}
+@keyframes giaGlow{0%,100%{opacity:.4;transform:scale(1)}20%{opacity:.85;transform:scale(1.07)}36%{opacity:.45;transform:scale(.99)}60%{opacity:.62;transform:scale(1.03)}}
+@keyframes giaFloat{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-3px) rotate(1.4deg)}}
+@keyframes giaIn{from{opacity:0;transform:translateY(9px) scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  #intro .bfly{animation:giaIn .6s ease both}
+  #intro .bfly::before,#intro .bfly .w,#intro .bfly .body{animation:none}
+}
 #intro .mark{font-size:64px;font-weight:600;letter-spacing:-.045em;line-height:1;color:var(--ink)}
 #intro .tag{font-size:14px;color:var(--muted);max-width:340px;line-height:1.55}
 #intro .go{
@@ -397,8 +421,8 @@ body.dark .p-toggle{color:#CFC9BF}
 
 <div id="intro">
   <div class="bfly" role="img" aria-label="Gia">
-  <svg class="w wl" viewBox="0 0 1632 1632" aria-hidden="true"><defs><clipPath id="giaWL"><rect x="0" y="0" width="816.4" height="1632"/></clipPath></defs><path d="M972.923 279.722C1084.37 177.035 1230.01 131.897 1350.66 183.382C1453.35 227.208 1514.63 310.285 1536.35 405.767C1557.8 500.07 1540.61 605.072 1491.06 697.753C1402.67 863.07 1276.86 917.855 1199.36 960.591C1158.64 983.042 1140.31 997.611 1132.28 1014.18C1125.41 1028.33 1121.16 1055.46 1144.62 1116.63C1175.83 1198.01 1181.36 1269.03 1165.88 1327.18C1150.24 1385.91 1113.75 1428.62 1067.74 1451.43C978.905 1495.48 862.894 1461.18 817.396 1353.03C817.102 1352.96 816.773 1352.92 816.417 1352.92C816.059 1352.92 815.73 1352.96 815.436 1353.03C769.936 1461.18 653.928 1495.48 565.099 1451.44C519.087 1428.62 482.595 1385.91 466.957 1327.18C451.474 1269.03 457.006 1198.01 488.215 1116.63C511.673 1055.46 507.42 1028.33 500.558 1014.18C492.523 997.612 474.191 983.042 433.477 960.591C355.974 917.855 230.163 863.07 141.775 697.753C92.2229 605.072 75.0361 500.07 96.4854 405.767C118.203 310.285 179.478 227.208 282.177 183.382C402.823 131.897 548.459 177.034 659.909 279.721C724.339 339.086 779.675 419.236 816.415 516.755C853.154 419.236 908.493 339.087 972.923 279.722" fill="#02C1FF" clip-path="url(#giaWL)"/></svg>
-  <svg class="w wr" viewBox="0 0 1632 1632" aria-hidden="true"><defs><clipPath id="giaWR"><rect x="816.4" y="0" width="815.6" height="1632"/></clipPath></defs><path d="M972.923 279.722C1084.37 177.035 1230.01 131.897 1350.66 183.382C1453.35 227.208 1514.63 310.285 1536.35 405.767C1557.8 500.07 1540.61 605.072 1491.06 697.753C1402.67 863.07 1276.86 917.855 1199.36 960.591C1158.64 983.042 1140.31 997.611 1132.28 1014.18C1125.41 1028.33 1121.16 1055.46 1144.62 1116.63C1175.83 1198.01 1181.36 1269.03 1165.88 1327.18C1150.24 1385.91 1113.75 1428.62 1067.74 1451.43C978.905 1495.48 862.894 1461.18 817.396 1353.03C817.102 1352.96 816.773 1352.92 816.417 1352.92C816.059 1352.92 815.73 1352.96 815.436 1353.03C769.936 1461.18 653.928 1495.48 565.099 1451.44C519.087 1428.62 482.595 1385.91 466.957 1327.18C451.474 1269.03 457.006 1198.01 488.215 1116.63C511.673 1055.46 507.42 1028.33 500.558 1014.18C492.523 997.612 474.191 983.042 433.477 960.591C355.974 917.855 230.163 863.07 141.775 697.753C92.2229 605.072 75.0361 500.07 96.4854 405.767C118.203 310.285 179.478 227.208 282.177 183.382C402.823 131.897 548.459 177.034 659.909 279.721C724.339 339.086 779.675 419.236 816.415 516.755C853.154 419.236 908.493 339.087 972.923 279.722" fill="#02C1FF" clip-path="url(#giaWR)"/></svg>
+  <svg class="w wl" viewBox="0 0 1632 1632" aria-hidden="true"><defs><clipPath id="giaWL"><rect x="0" y="0" width="816.4" height="1632"/></clipPath><linearGradient id="giaGL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3AD3FF"/><stop offset="0.55" stop-color="#02C1FF"/><stop offset="1" stop-color="#009CE8"/></linearGradient></defs><path d="M972.923 279.722C1084.37 177.035 1230.01 131.897 1350.66 183.382C1453.35 227.208 1514.63 310.285 1536.35 405.767C1557.8 500.07 1540.61 605.072 1491.06 697.753C1402.67 863.07 1276.86 917.855 1199.36 960.591C1158.64 983.042 1140.31 997.611 1132.28 1014.18C1125.41 1028.33 1121.16 1055.46 1144.62 1116.63C1175.83 1198.01 1181.36 1269.03 1165.88 1327.18C1150.24 1385.91 1113.75 1428.62 1067.74 1451.43C978.905 1495.48 862.894 1461.18 817.396 1353.03C817.102 1352.96 816.773 1352.92 816.417 1352.92C816.059 1352.92 815.73 1352.96 815.436 1353.03C769.936 1461.18 653.928 1495.48 565.099 1451.44C519.087 1428.62 482.595 1385.91 466.957 1327.18C451.474 1269.03 457.006 1198.01 488.215 1116.63C511.673 1055.46 507.42 1028.33 500.558 1014.18C492.523 997.612 474.191 983.042 433.477 960.591C355.974 917.855 230.163 863.07 141.775 697.753C92.2229 605.072 75.0361 500.07 96.4854 405.767C118.203 310.285 179.478 227.208 282.177 183.382C402.823 131.897 548.459 177.034 659.909 279.721C724.339 339.086 779.675 419.236 816.415 516.755C853.154 419.236 908.493 339.087 972.923 279.722" fill="url(#giaGL)" clip-path="url(#giaWL)"/></svg>
+  <svg class="w wr" viewBox="0 0 1632 1632" aria-hidden="true"><defs><clipPath id="giaWR"><rect x="816.4" y="0" width="815.6" height="1632"/></clipPath><linearGradient id="giaGR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3AD3FF"/><stop offset="0.55" stop-color="#02C1FF"/><stop offset="1" stop-color="#009CE8"/></linearGradient></defs><path d="M972.923 279.722C1084.37 177.035 1230.01 131.897 1350.66 183.382C1453.35 227.208 1514.63 310.285 1536.35 405.767C1557.8 500.07 1540.61 605.072 1491.06 697.753C1402.67 863.07 1276.86 917.855 1199.36 960.591C1158.64 983.042 1140.31 997.611 1132.28 1014.18C1125.41 1028.33 1121.16 1055.46 1144.62 1116.63C1175.83 1198.01 1181.36 1269.03 1165.88 1327.18C1150.24 1385.91 1113.75 1428.62 1067.74 1451.43C978.905 1495.48 862.894 1461.18 817.396 1353.03C817.102 1352.96 816.773 1352.92 816.417 1352.92C816.059 1352.92 815.73 1352.96 815.436 1353.03C769.936 1461.18 653.928 1495.48 565.099 1451.44C519.087 1428.62 482.595 1385.91 466.957 1327.18C451.474 1269.03 457.006 1198.01 488.215 1116.63C511.673 1055.46 507.42 1028.33 500.558 1014.18C492.523 997.612 474.191 983.042 433.477 960.591C355.974 917.855 230.163 863.07 141.775 697.753C92.2229 605.072 75.0361 500.07 96.4854 405.767C118.203 310.285 179.478 227.208 282.177 183.382C402.823 131.897 548.459 177.034 659.909 279.721C724.339 339.086 779.675 419.236 816.415 516.755C853.154 419.236 908.493 339.087 972.923 279.722" fill="url(#giaGR)" clip-path="url(#giaWR)"/></svg>
   <svg class="body" viewBox="0 0 1632 1632" aria-hidden="true"><path d="M816 774C821.347 774 826.369 779.398 830.724 788.866C848.587 827.705 879.295 858.412 918.134 876.276C927.602 880.631 933 885.653 933 891C933 896.347 927.602 901.369 918.134 905.724C879.295 923.587 848.587 954.295 830.724 993.134C826.369 1002.6 821.347 1008 816 1008C810.653 1008 805.631 1002.6 801.276 993.134C783.412 954.295 752.705 923.587 713.866 905.724C704.398 901.369 699 896.347 699 891C699 885.653 704.398 880.631 713.866 876.276C752.705 858.412 783.412 827.705 801.276 788.866C805.631 779.398 810.653 774 816 774Z" fill="#fff"/></svg>
   </div>
   <div class="mark">Gia</div>
@@ -407,7 +431,7 @@ body.dark .p-toggle{color:#CFC9BF}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.3</div>
+  <div class="foot">v1.4</div>
 </div>
 
 <div id="ctxMenu">
