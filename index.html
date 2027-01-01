@@ -138,6 +138,17 @@ body.dark #empty kbd{background:rgba(255,255,255,.10);color:#C9C3B9}
 @media (prefers-reduced-motion:reduce){
   .item.lift-up,.item.lift-down,.item.sombra.lift-up{animation:none}
 }
+
+/* ---------- aleatorizar ---------- */
+@property --fx{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fy{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fs{syntax:"<number>";inherits:false;initial-value:1}
+@property --fr{syntax:"<angle>";inherits:false;initial-value:0deg}
+.item.reshuffle{
+  transition:--fx .55s cubic-bezier(.22,.85,.24,1), --fy .55s cubic-bezier(.22,.85,.24,1),
+    --fs .55s cubic-bezier(.22,.85,.24,1), --fr .55s cubic-bezier(.22,.85,.24,1);
+}
+@media (prefers-reduced-motion:reduce){ .item.reshuffle{transition:none} }
 .item .paper{position:absolute;inset:0;overflow:hidden;background:#fff}
 .item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
   transform-origin:center center;pointer-events:none;-webkit-user-drag:none}
@@ -606,7 +617,7 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.11</div>
+  <div class="foot">v1.12</div>
 </div>
 
 <div id="ctxMenu">
@@ -954,7 +965,7 @@ function updateEl(el, it){
   el.style.height = g.h + "px";
   el.style.left = (it.x * f.w - g.w/2) + "px";
   el.style.top  = (it.y * f.h - g.h/2) + "px";
-  el.style.transform = "rotate(" + it.rot + "deg) translateY(var(--liftY,0px)) scale(var(--lift,1))";
+  el.style.transform = "translate(var(--fx,0px), var(--fy,0px)) rotate(var(--fr,0deg)) rotate(" + it.rot + "deg) translateY(var(--liftY,0px)) scale(calc(var(--lift,1) * var(--fs,1)))";
   el.style.zIndex = it.z;
   el.classList.toggle("sombra", it.shadow !== false);
   el.classList.toggle("sel", it.id === selId);
@@ -1746,6 +1757,8 @@ function randomize(){
   if(!doc.items.length){ toast("Primero pegá alguna imagen"); return; }
   pushUndo();
   const f = fmt();
+  const before = new Map();
+  doc.items.forEach(it => { const g0 = geom(it); before.set(it.id, {cx: it.x*f.w, cy: it.y*f.h, w: g0.w, rot: it.rot}); });
   const n = doc.items.length;
   const cols = Math.max(1, Math.round(Math.sqrt(n * (f.w/f.h))));
   const rows = Math.ceil(n/cols);
@@ -1793,6 +1806,49 @@ function randomize(){
     it.y = clamp(y, hh+0.012, 1-hh-0.012);
   });
   render(); save();
+  reshuffleFx(before);
+}
+
+function reshuffleFx(before){
+  if(!before || !before.size) return;
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const f = fmt();
+  const rows = [];
+  before.forEach((b, id) => {
+    const el = els.get(id), it = byId(id);
+    if(!el || !it || it.hidden) return;
+    const g = geom(it);
+    const nx = it.x*f.w, ny = it.y*f.h;
+    const dx = b.cx - nx, dy = b.cy - ny;
+    const s = b.w / Math.max(1, g.w);
+    const dr = b.rot - it.rot;
+    if(Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(s-1) < 0.004 && Math.abs(dr) < 0.2) return;
+    rows.push({el:el, dx:dx, dy:dy, s:s, dr:dr, y:ny});
+  });
+  rows.sort((a,b) => a.y - b.y);
+  rows.forEach((r, i) => {
+    const delay = Math.min(i, 16) * 28;
+    r.el.classList.remove("reshuffle");
+    r.el.style.setProperty("--fx", r.dx.toFixed(2)+"px");
+    r.el.style.setProperty("--fy", r.dy.toFixed(2)+"px");
+    r.el.style.setProperty("--fs", r.s.toFixed(4));
+    r.el.style.setProperty("--fr", r.dr.toFixed(2)+"deg");
+    void r.el.offsetWidth;
+    r.el.style.transitionDelay = delay + "ms";
+    r.el.classList.add("reshuffle");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      r.el.style.setProperty("--fx", "0px");
+      r.el.style.setProperty("--fy", "0px");
+      r.el.style.setProperty("--fs", "1");
+      r.el.style.setProperty("--fr", "0deg");
+    }));
+    clearTimeout(r.el._reshT);
+    r.el._reshT = setTimeout(()=>{
+      r.el.classList.remove("reshuffle");
+      r.el.style.transitionDelay = "";
+      ["--fx","--fy","--fs","--fr"].forEach(k => r.el.style.removeProperty(k));
+    }, 720 + delay);
+  });
 }
 
 function addTextItem(opts){
