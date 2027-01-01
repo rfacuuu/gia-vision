@@ -617,7 +617,7 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.17</div>
+  <div class="foot">v1.18</div>
 </div>
 
 <div id="ctxMenu">
@@ -1730,8 +1730,9 @@ function clampAll(){
     const hw = ((g.w*cs + g.h*sn)/f.w)/2;
     const hh = ((g.w*sn + g.h*cs)/f.h)/2;
     if(hw > 0.5 || hh > 0.5) return;
-    it.x = clamp(it.x, hw+0.008, 1-hw-0.008);
-    it.y = clamp(it.y, hh+0.008, 1-hh-0.008);
+    const m = it.type === "text" ? 0.008 : -0.012;
+    it.x = clamp(it.x, hw+m, 1-hw-m);
+    it.y = clamp(it.y, hh+m, 1-hh-m);
   });
 }
 
@@ -1885,20 +1886,24 @@ function structDenso(imgs, texts, f, rotMax){
 function structDiagonal(imgs, texts, f, rotMax){
   const arr = giaShuffle(imgs);
   const n = arr.length;
-  const dn = Math.min(n, Math.max(3, Math.round(n*0.55)));
+  const small = n <= 9;
+  const dn = small ? Math.max(2, Math.ceil(n*0.7)) : Math.max(3, Math.round(n*0.55));
   const diag = arr.slice(0, dn), fill = arr.slice(dn);
+  const a0 = small ? 0.42 : 0.28, a1 = small ? 0.20 : 0.08;
   diag.forEach((it, i) => {
     const t = dn > 1 ? i/(dn-1) : 0.5;
-    giaImgArea(it, 0.28 - t*0.20);
-    const perp = (Math.random()*2-1)*0.10;
-    it.x = 0.20 + t*0.64 + perp*0.55;
-    it.y = 0.80 - t*0.62 + perp*0.45;
-    it.rot = (i%2 ? 1 : -1) * (1.8 + Math.random()*rotMax);
+    giaImgArea(it, a0 + (a1-a0)*t);
+    const perp = (Math.random()*2-1)*(small ? 0.05 : 0.10);
+    it.x = 0.18 + t*0.64 + perp*0.55;
+    it.y = 0.82 - t*0.64 + perp*0.45;
+    it.rot = (i%2 ? 1 : -1) * (1.6 + Math.random()*rotMax);
   });
-  const corners = [[0.15,0.17],[0.85,0.83],[0.20,0.34],[0.80,0.66],[0.14,0.62],[0.86,0.38]];
+  const corners = small
+    ? [[0.15,0.16],[0.85,0.84],[0.14,0.52],[0.86,0.48]]
+    : [[0.15,0.17],[0.85,0.83],[0.20,0.34],[0.80,0.66],[0.14,0.62],[0.86,0.38]];
   fill.forEach((it, i) => {
     const c = corners[i % corners.length];
-    giaImgArea(it, 0.085 + Math.random()*0.055);
+    giaImgArea(it, small ? (0.17 + Math.random()*0.05) : (0.085 + Math.random()*0.055));
     it.x = c[0] + (Math.random()*2-1)*0.045;
     it.y = c[1] + (Math.random()*2-1)*0.045;
     it.rot = (Math.random()*2-1)*rotMax;
@@ -1910,17 +1915,39 @@ function structDiagonal(imgs, texts, f, rotMax){
 function structMosaico(imgs, texts, f, rotMax){
   const arr = giaShuffle(imgs);
   const n = arr.length;
-  const cols = Math.max(2, Math.round(Math.sqrt(Math.max(1,n) * (f.w/f.h))));
-  const rows = Math.max(2, Math.ceil(n/cols));
-  const cw = 1/cols, ch = 1/rows;
-  const cellA = cw*ch;
-  arr.forEach((it, i) => {
-    const c = i%cols, r = Math.floor(i/cols);
-    const big = i < Math.min(2, Math.ceil(n*0.18));
-    giaImgArea(it, cellA*(big ? (1.9 + Math.random()*0.4) : (1.04 + Math.random()*0.14)));
-    it.x = (c+0.5)*cw + (Math.random()*2-1)*cw*0.03;
-    it.y = (r+0.5)*ch + (Math.random()*2-1)*ch*0.03;
-    it.rot = (Math.random()*2-1)*1.6;
+  if(!n) return;
+  const ar = f.w/f.h;
+  let cols = Math.round(Math.sqrt(n*ar));
+  cols = Math.max(2, Math.min(n, Math.min(5, cols)));
+  const base = Math.floor(n/cols), rem = n%cols;
+  const cw = 1/cols;
+  const lists = [];
+  let k = 0;
+  for(let c=0;c<cols;c++){
+    const cnt = base + (c<rem?1:0);
+    lists.push(arr.slice(k, k+cnt));
+    k += cnt;
+  }
+  lists.forEach((list, c) => {
+    if(!list.length) return;
+    const x0 = c*cw;
+    const ws = list.map(() => 0.72 + Math.random()*0.62);
+    const sum = ws.reduce((a,b) => a+b, 0);
+    let y0 = 0;
+    list.forEach((it, i) => {
+      const hFrac = ws[i]/sum;
+      const cy = y0 + hFrac/2;
+      y0 += hFrac;
+      const asp = Math.max(0.2, giaAspect(it, f));
+      const needW = cw * f.w * 1.05;
+      const needH = hFrac * f.h * 1.05;
+      let wpx = needW, hpx = wpx/asp;
+      if(hpx < needH){ hpx = needH; wpx = hpx*asp; }
+      giaImgWidth(it, wpx / f.w);
+      it.x = x0 + cw/2 + (Math.random()*2-1)*cw*0.05;
+      it.y = cy + (Math.random()*2-1)*hFrac*0.05;
+      it.rot = (Math.random()*2-1)*1.1;
+    });
   });
   giaZ(arr);
   giaTexts(texts, arr, 2);
@@ -2598,8 +2625,11 @@ if(window.ResizeObserver) new ResizeObserver(() => renderBoard()).observe(stage)
 /* ============ demo ============ */
 async function demo(){
   await ensureFonts();
+  const mN = location.search.match(/[?&]n=(\d+)/);
+  const total = Math.max(1, Math.min(30, mN ? parseInt(mN[1],10) : 7));
   const seeds = ["gia01","gia02","gia03","gia04","gia05","gia06","gia07"];
-  for(const s of seeds){
+  for(let i=0;i<total;i++){
+    const s = seeds[i % seeds.length] + (i >= seeds.length ? ("-" + i) : "");
     const u = "https://picsum.photos/seed/" + s + "/900/1200";
     try{ const img = await loadImgEl(u); addImageItem(u, img.naturalWidth, img.naturalHeight); }catch(e){}
   }
@@ -2609,6 +2639,7 @@ async function demo(){
 }
 
 /* ============ init ============ */
+if(/[?&]fresh/.test(location.search)){ try{ localStorage.clear(); }catch(e){} }
 load();
 render();
 if(/[?&]demo/.test(location.search) && !doc.items.length) demo();
