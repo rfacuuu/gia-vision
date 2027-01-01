@@ -817,7 +817,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.61</div>
+  <div class="foot">v1.62</div>
 </div>
 
 <div id="ctxMenu">
@@ -978,12 +978,14 @@ function redo(){ if(!redoStack.length) return; undoStack.push(snapshot()); apply
 
 /* ============ imágenes ============ */
 const IMG = new Map();
+let imgEpoch = 0;
 function getImage(src){
+  if(!src) return null;
   if(IMG.has(src)) return IMG.get(src);
-  const rec = { img:new Image(), ready:false };
+  const rec = { img:new Image(), ready:false, failed:false };
   rec.img.crossOrigin = "anonymous";
-  rec.img.onload = () => { rec.ready = true; render(); };
-  rec.img.onerror = () => { rec.ready = false; };
+  rec.img.onload = () => { rec.ready = true; imgEpoch++; render(); };
+  rec.img.onerror = () => { rec.ready = false; rec.failed = true; imgEpoch++; render(); };
   rec.img.src = src;
   IMG.set(src, rec);
   return rec;
@@ -1152,11 +1154,11 @@ function pageSig(i){
   return parts.join("|");
 }
 function thumbURL(i){
-  const sig = pageSig(i);
+  const sig = imgEpoch + "#" + pageSig(i);
   const c = thumbCache.get(i);
   if(c && c.sig === sig) return c.url;
-  const imgs = doc.items.filter(it => (it.page || 0) === i && it.type === "image" && !it.hidden);
-  const missing = imgs.some(it => { const rec = getImage(it.src); return !rec || !rec.ready; });
+  const imgs = doc.items.filter(it => (it.page || 0) === i && it.type === "image" && !it.hidden && it.src);
+  const missing = imgs.some(it => { const rec = getImage(it.src); return rec && !rec.ready && !rec.failed; });
   if(missing) return c ? c.url : null;
   const prev = doc.active;
   let url = null;
@@ -1166,7 +1168,7 @@ function thumbURL(i){
     url = cv.toDataURL("image/jpeg", 0.84);
   } catch(e){ url = null; }
   doc.active = prev;
-  thumbCache.set(i, { sig: sig, url: url });
+  if(url) thumbCache.set(i, { sig: sig, url: url }); else thumbCache.delete(i);
   return url;
 }
 function ghostCell(i, gw, gh){
