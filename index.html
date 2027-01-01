@@ -404,9 +404,11 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
   body.popen #mnav{display:none}
 
   #stage{bottom:calc(58px + env(safe-area-inset-bottom))}
-  .handle{width:16px;height:16px}
-  .handle.br{right:-8px;bottom:-8px}
-  .handle.rot{top:-34px;margin-left:-8px}
+  .handle{width:calc(26px * var(--inv,1));height:calc(26px * var(--inv,1));
+    border-width:calc(1.5px * var(--inv,1))}
+  .handle.br{right:calc(-13px * var(--inv,1));bottom:calc(-13px * var(--inv,1))}
+  .handle.rot{top:calc(-48px * var(--inv,1));margin-left:calc(-13px * var(--inv,1));height:calc(22px * var(--inv,1))}
+  .item.sel .sel-ring{inset:calc(-4px * var(--inv,1));border-width:calc(1.5px * var(--inv,1))}
   #fabAdd{display:none}
   .menu{max-width:calc(100vw - 20px)}
 
