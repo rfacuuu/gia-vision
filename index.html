@@ -240,14 +240,16 @@ body.dark #board.sheetmode.guides .item .paper{outline-color:rgba(255,255,255,.2
 .sect h4{margin:0 0 6px;font-size:11px;font-weight:500;letter-spacing:.01em;color:#4A453E;display:flex;justify-content:space-between;align-items:center}
 .sect h4 em{font-style:normal;color:var(--accent);font-variant-numeric:tabular-nums;font-size:10px}
 .row{display:flex;gap:6px;flex-wrap:wrap}
-.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:rgba(26,25,23,.05);border-radius:9px;padding:2px}
+.chips.two{grid-template-columns:repeat(2,1fr)}
+.chips.one{grid-template-columns:1fr}
 .chip{
-  height:28px;border-radius:7px;background:rgba(26,25,23,.05);font-size:11.5px;font-weight:500;color:#4A453E;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;
-  display:flex;align-items:center;justify-content:center;transition:background .13s,color .13s;
+  height:28px;border-radius:7px;background:transparent;font-size:11.5px;font-weight:500;color:#4A453E;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;
+  display:flex;align-items:center;justify-content:center;transition:background .13s,color .13s,box-shadow .13s;
 }
-.chip:hover{background:rgba(26,25,23,.09)}
-.chip.on{background:var(--ink);color:#FCFAF6}
+.chip:hover{background:rgba(26,25,23,.055)}
+.chip.on{background:#fff;box-shadow:0 1px 2px rgba(26,25,23,.13),0 2px 6px rgba(26,25,23,.07);color:var(--ink);font-weight:600}
 .seg{display:flex;background:rgba(26,25,23,.055);border-radius:9px;padding:2px;gap:2px}
 .seg button{flex:1;min-width:0;height:28px;border-radius:7px;font-size:11.5px;font-weight:500;color:#4A453E;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
@@ -264,9 +266,10 @@ input[type=range]::-moz-range-track{height:3px;background:rgba(26,25,23,.13);bor
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:1px solid rgba(26,25,23,.25)}
 .mini{display:flex;gap:6px}
 .mini button{
-  flex:1;height:24px;border-radius:7px;background:rgba(26,25,23,.05);font-size:10.5px;font-weight:500;color:#4A453E;
+  flex:1;height:26px;border-radius:7px;background:transparent;border:1px solid rgba(26,25,23,.16);
+  font-size:11px;font-weight:500;color:#4A453E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;
 }
-.mini button:hover{background:rgba(26,25,23,.09)}
+.mini button:hover{background:rgba(26,25,23,.05);border-color:rgba(26,25,23,.24)}
 .mini button.danger:hover{background:rgba(228,87,46,.12);color:#B33C18}
 textarea{
   width:100%;border:1px solid var(--line-2);background:rgba(255,255,255,.7);border-radius:8px;
@@ -449,14 +452,15 @@ body.dark #panel{background:var(--glass);border-color:rgba(255,255,255,.08)}
 :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 body.dark .p-head .t{color:#8E8880}
 body.dark .sect h4{color:#B7B1A7}
-body.dark .chip{background:rgba(255,255,255,.07);color:#CFC9BF}
-body.dark .chip:hover{background:rgba(255,255,255,.12)}
-body.dark .chip.on{background:#EDEAE4;color:#141312}
+body.dark .chips{background:rgba(255,255,255,.06)}
+body.dark .chip{background:transparent;color:#CFC9BF}
+body.dark .chip:hover{background:rgba(255,255,255,.09)}
+body.dark .chip.on{background:#3A3733;color:#EDEAE4;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 body.dark .seg{background:rgba(255,255,255,.07)}
 body.dark .seg button{color:#CFC9BF}
 body.dark .seg button.on{background:#2C2A27;color:#EDEAE4;box-shadow:none}
-body.dark .mini button{background:rgba(255,255,255,.07);color:#CFC9BF}
-body.dark .mini button:hover{background:rgba(255,255,255,.12)}
+body.dark .mini button{background:transparent;border-color:rgba(255,255,255,.18);color:#CFC9BF}
+body.dark .mini button:hover{background:rgba(255,255,255,.08)}
 body.dark textarea{background:rgba(255,255,255,.06);color:#EDEAE4;border-color:rgba(255,255,255,.14)}
 body.dark .fonts button{background:rgba(255,255,255,.07)}
 body.dark .fonts button.on{background:#EDEAE4;color:#141312}
@@ -603,7 +607,11 @@ body.dark #panel{background:rgba(24,23,22,.975);border-color:rgba(255,255,255,.0
 #panel .p-body{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 22px;padding:18px 20px 20px;overflow:visible}
 #panel .p-body > .p-head{display:none}
 #panel .p-body > .sect{min-width:0;max-width:none;border:0;padding:0;display:flex;flex-direction:column;align-items:stretch}
-#panel .p-body .sect h4{margin:0 0 8px;font-size:10.5px;letter-spacing:.02em;color:#6C665D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#panel .p-body .sect h4{margin:0 0 8px;height:14px;line-height:14px;font-size:10.5px;letter-spacing:.02em;color:#6C665D;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#panel .p-body .sect h4 em{font-size:10px;font-weight:500;color:#8A8478;letter-spacing:0;flex:none}
+#panel .p-body .sect > input[type=range]{margin:0;height:18px}
+#panel .p-body .sect .mini{margin-top:8px}
 body.dark #panel .p-body .sect h4{color:#A29B91}
 #panel .p-body .hint{display:none}
 #panel .p-body .sect.wide{grid-column:span 2}
@@ -693,7 +701,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.43</div>
+  <div class="foot">v1.44</div>
 </div>
 
 <div id="ctxMenu">
@@ -1264,8 +1272,8 @@ function panelGlobal(){
     '<button class="' + (!doc.dots?"on":"") + '" data-dots="0">Lisa</button></div>') + '</div>' +
   '<div class="sect wide"><h4>Mesa</h4><div class="chips">' +
     ['papel','madera','liso','granulado','foto'].map(k => '<button class="chip ' + ((doc.desk||"papel")===k?"on":"") + '" data-desk="' + k + '">' + ({papel:"Papel",madera:"Madera",liso:"Liso",granulado:"Granulado",foto:"Foto"}[k]) + '</button>').join("") +
-    '<button class="chip" data-act="deskImg">Subir imagen</button>' +
-    '</div><p class="hint">Las piezas que sacás de la hoja quedan sobre la mesa. La mesa no se imprime en el PDF.</p></div>' +
+    '</div><div class="mini"><button data-act="deskImg">Subir imagen</button></div>' +
+    '<p class="hint">Las piezas que sacás de la hoja quedan sobre la mesa. La mesa no se imprime en el PDF.</p></div>' +
   (doc.mode === "sheet" ? sheetSections() :
   '<div class="sect">' + (MOB() ? sw("Sombra en todo","shadow-all",allShadow) :
     '<h4>Sombra en todo</h4><div class="seg">' +
@@ -1308,41 +1316,41 @@ function sheetSections(){
 
 function panelImage(it){
   const zoomPct = Math.round(it.zoom*100);
-  const frameBtn = (k, label) => '<button class="' + ((it.frame||"cut")===k?"on":"") + '" data-frame="' + k + '">' + label + '</button>';
+  const chip = (attr, k, label, cur) => '<button class="chip ' + (cur===k?"on":"") + '" data-' + attr + '="' + k + '">' + label + '</button>';
+  const frame = (k, label) => chip("frame", k, label, it.frame||"cut");
+  const onOff = (attr, val, onLabel, offLabel) =>
+    '<div class="seg">' +
+      '<button class="' + (!val?"on":"") + '" data-' + attr + '="0">' + offLabel + '</button>' +
+      '<button class="' + (val?"on":"") + '" data-' + attr + '="1">' + onLabel + '</button></div>';
   return '' +
   '<div class="sect"><h4>Recorte <em>' + zoomPct + '%</em></h4>' +
     '<input type="range" data-k="zoom" min="1" max="3" step="0.01" value="' + it.zoom + '">' +
     '<div class="seg" style="margin-top:8px">' +
       '<button class="' + (it.fitMode!=="contain"?"on":"") + '" data-fit="cover">Llenar</button>' +
       '<button class="' + (it.fitMode==="contain"?"on":"") + '" data-fit="contain">Entera</button></div>' +
-    '<div class="mini" style="margin-top:8px"><button data-act="fit">Centrar</button><button data-act="natural">Tamaño original</button></div>' +
-    '<div class="mini" style="margin-top:6px"><button data-act="cropAll">' + (MOB() ? "Aplicar a todas" : "Aplicar recorte a todas") + '</button></div>' +
-    '<p class="hint">Arrastrá la foto dentro del marco para elegir qué parte se ve. Rueda del mouse para acercar.</p></div>' +
-  (it.out ? '<div class="sect wide"><h4>Fuera de la hoja</h4><div class="chips">' +
-    '<button class="chip" data-act="toSheet">Volver a la hoja</button>' +
-    '</div><p class="hint">Está sobre la mesa: se guarda con el proyecto pero no sale en el PDF.</p></div>' : '') +
+    '<div class="mini"><button data-act="fit">Centrar</button><button data-act="natural">Original</button></div>' +
+    '<div class="mini"><button data-act="cropAll">Aplicar a todas</button></div></div>' +
   '<div class="sect wide"><h4>Borde</h4><div class="chips">' +
-    frameBtn("cut","Recorte") + frameBtn("torn","Roto") + frameBtn("round","Redondeado") + frameBtn("polaroid","Polaroid") +
-    frameBtn("vintage","Vintage") + frameBtn("none","Sin borde") +
+    frame("cut","Recorte") + frame("torn","Roto") + frame("round","Redondeado") +
+    frame("polaroid","Polaroid") + frame("vintage","Vintage") + frame("none","Sin borde") +
     '</div></div>' +
-  '<div class="sect">' + (MOB() ? sw("Sombra","shadow",it.shadow!==false) : '<h4>Sombra</h4><div class="seg">' +
-    '<button class="' + (it.shadow!==false?"on":"") + '" data-shadow="1">Con sombra</button>' +
-    '<button class="' + (it.shadow===false?"on":"") + '" data-shadow="0">Sin sombra</button></div>') + '</div>' +
-  '<div class="sect">' + (MOB() ? sw("Cinta","tape",!!it.tape) : '<h4>Cinta</h4><div class="seg">' +
-    '<button class="' + (!it.tape?"on":"") + '" data-tape="0">Sin cinta</button>' +
-    '<button class="' + (it.tape?"on":"") + '" data-tape="1">Con cinta</button></div>') + '</div>' +
+  '<div class="sect"><h4>Cinta</h4>' +
+    (MOB() ? sw("Cinta","tape",!!it.tape) : onOff("tape", !!it.tape, "Con", "Sin")) + '</div>' +
+  '<div class="sect"><h4>Sombra</h4>' +
+    (MOB() ? sw("Sombra","shadow",it.shadow!==false) : onOff("shadow", it.shadow!==false, "Con", "Sin")) + '</div>' +
   '<div class="sect"><h4>Giro <em>' + it.rot.toFixed(1) + '°</em></h4>' +
     '<input type="range" data-k="rot" min="-30" max="30" step="0.5" value="' + it.rot + '"></div>' +
   '<div class="sect"><h4>Ancho <em>' + pct(it.w) + '</em></h4>' +
-    '<input type="range" data-k="w" min="0.03" max="1.2" step="0.005" value="' + it.w + '">' +
-    '<h4 style="margin-top:10px">Alto <em>' + pct(it.h) + '</em></h4>' +
-    '<input type="range" data-k="h" min="0.03" max="1.6" step="0.005" value="' + it.h + '">' +
-    '<p class="hint">Alt al arrastrar la esquina cambia ancho y alto por separado.</p></div>' +
-  '<div class="sect"><h4>Capas</h4><div class="mini">' +
-    '<button data-act="back-all">Al fondo</button><button data-act="back">Atrás</button></div>' +
-    '<div class="mini" style="margin-top:6px"><button data-act="front">Adelante</button><button data-act="front-all">Al frente</button></div>' +
-    '<div class="mini" style="margin-top:6px"><button data-act="dup">Duplicar</button><button data-act="del" class="danger">Borrar</button></div>' +
-    (MOB() ? '' : '<p class="hint">Rueda del mouse sobre la foto: sube o baja de capa.</p>') + '</div>';
+    '<input type="range" data-k="w" min="0.03" max="1.2" step="0.005" value="' + it.w + '"></div>' +
+  '<div class="sect"><h4>Alto <em>' + pct(it.h) + '</em></h4>' +
+    '<input type="range" data-k="h" min="0.03" max="1.6" step="0.005" value="' + it.h + '"></div>' +
+  (it.out ? '<div class="sect wide"><h4>Fuera de la hoja</h4><div class="mini">' +
+    '<button data-act="toSheet">Volver a la hoja</button></div>' +
+    '<p class="hint">Se guarda con el proyecto pero no sale en el PDF.</p></div>' : '') +
+  '<div class="sect wide"><h4>Capas</h4><div class="mini">' +
+    '<button data-act="front-all">Al frente</button><button data-act="front">Adelante</button>' +
+    '<button data-act="back">Atrás</button><button data-act="back-all">Al fondo</button></div>' +
+    '<div class="mini"><button data-act="dup">Duplicar</button><button data-act="del" class="danger">Borrar</button></div></div>';
 }
 
 function panelText(it){
@@ -1355,7 +1363,7 @@ function panelText(it){
     '<button class="sw ' + (cur===c?"on":"") + '" data-' + attr + '="' + c + '" style="background:' + c + '"></button>').join("");
   const customs = (prefs.colors || []).map(c =>
     '<button class="sw ' + (it.paper===c?"on":"") + '" data-paper="' + c + '" style="background:' + c + '"></button>').join("");
-  const frameBtn = (k, label) => '<button class="' + ((it.frame||"cut")===k?"on":"") + '" data-frame="' + k + '">' + label + '</button>';
+  const frameBtn = (k, label) => '<button class="chip ' + ((it.frame||"cut")===k?"on":"") + '" data-frame="' + k + '">' + label + '</button>';
   return '' +
   '<div class="sect"><textarea data-k="text" rows="2" placeholder="Escribí la frase">' + (it.text||"") + '</textarea></div>' +
   '<div class="sect"><h4>Tipografía</h4><div class="fonts">' + fontBtns + '</div></div>' +
