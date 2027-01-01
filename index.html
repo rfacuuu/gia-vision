@@ -84,7 +84,7 @@ body.desk-foto{background-size:cover;background-position:center;background-repea
 @media (min-width:821px){ #stage{padding-right:300px} }
 #boardWrap{position:relative;transform-origin:center center;will-change:transform}
 #board{
-  position:relative;background:var(--paper);overflow:hidden;
+  position:relative;background:var(--paper);overflow:visible;
   box-shadow:0 2px 6px rgba(26,25,23,.06),0 24px 60px rgba(26,25,23,.13);
   border-radius:2px;
 }
@@ -214,6 +214,8 @@ body.dark .switch.on{background:linear-gradient(180deg,var(--accent-2),var(--acc
 body.dark .switch.on i{background:#04222E}
 #mnav{display:none}
 #board.cropmode{cursor:default}
+#board .item.off{--sh-b:drop-shadow(0 10px 22px rgba(26,25,23,.26)) drop-shadow(0 2px 5px rgba(26,25,23,.14))}
+#board .item.off .paper{outline:1px solid rgba(26,25,23,.10);outline-offset:-1px}
 @media (max-width:820px){ #board{touch-action:none} }
 #board.sheetmode .item{pointer-events:none}
 #board.sheetmode.guides .item .paper{outline:1px dashed rgba(26,25,23,.22)}
@@ -691,7 +693,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.42</div>
+  <div class="foot">v1.43</div>
 </div>
 
 <div id="ctxMenu">
@@ -1045,6 +1047,7 @@ function updateEl(el, it){
   el.style.transform = "translate(var(--fx,0px), var(--fy,0px)) rotate(var(--fr,0deg)) rotate(" + it.rot + "deg) translateY(var(--liftY,0px)) scale(calc(var(--lift,1) * var(--fs,1)))";
   el.style.zIndex = it.z;
   el.classList.toggle("sombra", it.shadow !== false);
+  el.classList.toggle("off", !!it.out);
   el.classList.toggle("sel", it.id === selId);
   el.classList.toggle("cropping", it.id === cropId);
 
@@ -1113,7 +1116,7 @@ function sheetGrid(){
   const rows = Math.max(1, Math.floor((f.h - m*2 + gap) / (cellH + gap)));
   return { f:f, S:S, cols:cols, gap:gap, m:m, cellW:cellW, cellH:cellH, rows:rows, per:cols*rows };
 }
-function sheetImgs(){ return doc.items.filter(i => i.type === "image"); }
+function sheetImgs(){ return doc.items.filter(i => i.type === "image" && !i.out); }
 function sheetPages(){ const g = sheetGrid(); return Math.max(1, Math.ceil(sheetImgs().length / g.per)); }
 function applySheet(){
   const g = sheetGrid(), S = g.S;
@@ -1315,6 +1318,9 @@ function panelImage(it){
     '<div class="mini" style="margin-top:8px"><button data-act="fit">Centrar</button><button data-act="natural">Tamaño original</button></div>' +
     '<div class="mini" style="margin-top:6px"><button data-act="cropAll">' + (MOB() ? "Aplicar a todas" : "Aplicar recorte a todas") + '</button></div>' +
     '<p class="hint">Arrastrá la foto dentro del marco para elegir qué parte se ve. Rueda del mouse para acercar.</p></div>' +
+  (it.out ? '<div class="sect wide"><h4>Fuera de la hoja</h4><div class="chips">' +
+    '<button class="chip" data-act="toSheet">Volver a la hoja</button>' +
+    '</div><p class="hint">Está sobre la mesa: se guarda con el proyecto pero no sale en el PDF.</p></div>' : '') +
   '<div class="sect wide"><h4>Borde</h4><div class="chips">' +
     frameBtn("cut","Recorte") + frameBtn("torn","Roto") + frameBtn("round","Redondeado") + frameBtn("polaroid","Polaroid") +
     frameBtn("vintage","Vintage") + frameBtn("none","Sin borde") +
@@ -1460,8 +1466,8 @@ function startDrag(e, it, mode){
     const ly = -dx*Math.sin(rad) + dy*Math.cos(rad);
 
     if(mode === "move"){
-      it.x = clamp(base.x + dx/f.w, -0.2, 1.2);
-      it.y = clamp(base.y + dy/f.h, -0.2, 1.2);
+      it.x = clamp(base.x + dx/f.w, -0.65, 1.65);
+      it.y = clamp(base.y + dy/f.h, -0.65, 1.65);
     } else if(mode === "br"){
       if(it.type === "image" && ev.altKey){
         it.w = clamp(base.w + (lx*2)/f.w, 0.02, 3);
@@ -1490,7 +1496,12 @@ function startDrag(e, it, mode){
   const onUp = () => {
     document.removeEventListener("pointermove", onMove);
     document.removeEventListener("pointerup", onUp);
-    if(pushed){ clampAll(); save(); render(); }
+    if(!pushed) return;
+    const wasOut = !!it.out;
+    it.out = isOff(it);
+    clampAll(); save(); render();
+    if(it.out && !wasOut) toast("Quedó sobre la mesa. No sale en el PDF");
+    else if(!it.out && wasOut) toast("Volvió a la hoja");
   };
   document.addEventListener("pointermove", onMove);
   document.addEventListener("pointerup", onUp);
@@ -1819,6 +1830,11 @@ panel.addEventListener("click", e => {
     if(d.act === "fit"){ if(it && it.type==="image"){ it.zoom = 1; it.ox = 0; it.oy = 0; render(); save(); } return; }
     if(d.act === "natural"){ if(it && it.type==="image" && it.baseW){ it.w = it.baseW; it.h = it.baseH; it.zoom = 1; it.ox = 0; it.oy = 0; render(); save(); } return; }
     if(d.act === "cropAll"){ cropAll(); return; }
+    if(d.act === "toSheet"){
+      const t = sel();
+      if(t){ t.out = false; t.x = clamp(t.x, 0.08, 0.92); t.y = clamp(t.y, 0.08, 0.92); clampAll(); render(); save(); toast("Volvió a la hoja"); }
+      return;
+    }
     if(d.act === "reroll"){ randomize(); renderPanel(); return; }
     if(d.act === "deskImg"){ const df = document.getElementById("deskFile"); if(df) df.click(); return; }
     if(d.act === "front"){ layer(it, "up"); return; }
@@ -1881,9 +1897,17 @@ function autoInk(hex){
 }
 
 /* ============ acciones ============ */
+function isOff(it){
+  const g = geom(it), f = fmt();
+  const hw = g.w/2/f.w, hh = g.h/2/f.h;
+  const over = Math.max(0, Math.min(1, it.x + hw) - Math.max(0, it.x - hw)) * Math.max(0, Math.min(1, it.y + hh) - Math.max(0, it.y - hh));
+  const area = (hw*2) * (hh*2);
+  return it.x < -0.02 || it.x > 1.02 || it.y < -0.02 || it.y > 1.02 || (area > 0 && over/area < 0.5);
+}
 function clampAll(){
   const f = fmt();
   doc.items.forEach(it => {
+    if(it.out){ it.x = clamp(it.x, -0.65, 1.65); it.y = clamp(it.y, -0.65, 1.65); return; }
     const g = geom(it);
     const th = Math.abs(it.rot)*Math.PI/180, cs = Math.cos(th), sn = Math.sin(th);
     const hw = ((g.w*cs + g.h*sn)/f.w)/2;
@@ -2449,7 +2473,7 @@ function renderCanvas(mult){
       }
     }
   }
-  doc.items.slice().sort((a,b) => a.z - b.z).forEach(it => drawItem(g, it, W, H, mult));
+  doc.items.filter(it => !it.out).slice().sort((a,b) => a.z - b.z).forEach(it => drawItem(g, it, W, H, mult));
   g.fillStyle = grain(g);
   g.fillRect(0,0,W,H);
   return c;
