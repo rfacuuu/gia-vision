@@ -375,7 +375,10 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
   #fabAdd{display:flex}
   body.popen #fabAdd{display:none}
   .menu{max-width:calc(100vw - 20px)}
-  .p-toggle{display:flex;align-items:center;justify-content:center;gap:7px;height:42px;font-size:12px;font-weight:500;color:#4A453E;cursor:pointer;user-select:none}
+  .p-toggle{display:flex;align-items:center;justify-content:center;gap:7px;height:42px;font-size:12px;font-weight:500;color:#4A453E;cursor:pointer;user-select:none;
+    position:sticky;top:0;z-index:3;background:rgba(252,250,246,.97);backdrop-filter:blur(18px);border-radius:16px 16px 0 0;
+    box-shadow:0 1px 0 rgba(26,25,23,.07)}
+  body.dark .p-toggle{background:rgba(26,25,24,.97);color:#CFC9BF}
   .p-toggle span{font-size:11px;color:var(--faint);transition:transform .2s}
   #panel.open .p-toggle span{transform:rotate(180deg)}
   #panel{top:auto;bottom:0;left:0;right:0;width:auto;border-radius:16px 16px 0 0;max-height:54vh;transform:translateY(calc(100% - 42px));transition:transform .22s ease}
@@ -1746,6 +1749,15 @@ const btnExport = document.getElementById("btnExport");
 
 document.getElementById("btnImport").addEventListener("click", () => fileInput.click());
 document.getElementById("fabAdd").addEventListener("click", () => fileInput.click());
+
+document.addEventListener("pointerdown", e => {
+  if(window.innerWidth >= 820) return;
+  const p = document.getElementById("panel");
+  if(!p.classList.contains("open")) return;
+  if(e.target.closest("#panel") || e.target.closest("#fabAdd")) return;
+  p.classList.remove("open");
+  document.body.classList.remove("popen");
+}, true);
 fileInput.addEventListener("change", () => { addFiles(fileInput.files); fileInput.value = ""; });
 jsonInput.addEventListener("change", () => { if(jsonInput.files[0]) openJSON(jsonInput.files[0]); jsonInput.value = ""; });
 document.getElementById("btnText").addEventListener("click", () => { pushUndo(); const it = addTextItem(); selId = it.id; cropId = null; render(); save(); });
