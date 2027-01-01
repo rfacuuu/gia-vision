@@ -103,6 +103,14 @@ body.dark #empty kbd{background:rgba(255,255,255,.10);color:#C9C3B9}
 
 /* ---------- items ---------- */
 .item{position:absolute;will-change:transform;touch-action:none;transform-origin:center center}
+@keyframes giaDrop{
+  0%{opacity:0;transform:translateY(calc(-30px * var(--inv,1))) scale(1.16) rotate(2.2deg);filter:blur(calc(8px * var(--inv,1)))}
+  55%{opacity:1;filter:blur(0)}
+  78%{transform:translateY(0) scale(.972) rotate(-.6deg)}
+  100%{opacity:1;transform:none;filter:none}
+}
+.item.drop-in .paper{animation:giaDrop .66s cubic-bezier(.2,.72,.26,1) both}
+@media (prefers-reduced-motion:reduce){ .item.drop-in .paper{animation:none} }
 .item .paper{position:absolute;inset:0;overflow:hidden;background:#fff}
 .item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
   transform-origin:center center;pointer-events:none;-webkit-user-drag:none}
@@ -123,13 +131,27 @@ body.dark #empty kbd{background:rgba(255,255,255,.10);color:#C9C3B9}
 .sel-ring{display:none}
 .item.sel .sel-ring{display:block}
 .handle{display:none}
-.item.sel .handle{display:block}
+.item.sel .handle{display:flex}
 .handle{
-  position:absolute;width:11px;height:11px;background:#fff;border:1.5px solid var(--accent);
-  border-radius:50%;z-index:5;pointer-events:auto;
+  position:absolute;width:calc(22px * var(--inv,1));height:calc(22px * var(--inv,1));
+  background:#fff;border:calc(2px * var(--inv,1)) solid var(--accent);
+  border-radius:50%;z-index:6;pointer-events:auto;display:none;
+  align-items:center;justify-content:center;
+  box-shadow:0 0 0 calc(2px * var(--inv,1)) rgba(255,255,255,.92), 0 calc(2px * var(--inv,1)) calc(7px * var(--inv,1)) rgba(18,17,16,.35);
+  transition:transform .12s;
 }
-.handle.br{right:-6px;bottom:-6px;cursor:nwse-resize}
-.handle.rot{left:50%;top:-28px;margin-left:-5.5px;cursor:grab;background:var(--accent)}
+.handle::after{content:"";position:absolute;inset:calc(-8px * var(--inv,1))}
+.item.sel .handle{display:flex}
+.handle svg{width:60%;height:60%;fill:var(--accent);pointer-events:none}
+.handle:hover{transform:scale(1.12)}
+.handle.br{right:calc(-11px * var(--inv,1));bottom:calc(-11px * var(--inv,1));cursor:nwse-resize}
+.handle.rot{left:50%;top:calc(-42px * var(--inv,1));margin-left:calc(-11px * var(--inv,1));cursor:grab;
+  width:calc(26px * var(--inv,1));height:calc(26px * var(--inv,1));background:var(--accent);border-color:#fff}
+.handle.rot svg{fill:#fff}
+.handle.rot::before{content:"";position:absolute;left:50%;top:100%;width:calc(1.5px * var(--inv,1));height:calc(16px * var(--inv,1));
+  margin-left:calc(-0.75px * var(--inv,1));background:var(--accent);box-shadow:0 0 0 calc(.5px * var(--inv,1)) rgba(255,255,255,.8)}
+.item.sel .sel-ring{border-width:calc(1.5px * var(--inv,1));
+  box-shadow:0 0 0 calc(1.5px * var(--inv,1)) rgba(255,255,255,.9), 0 0 calc(10px * var(--inv,1)) rgba(2,193,255,.35)}
 .item.cropping .paper{outline:1.5px solid var(--accent);outline-offset:2px}
 .item.cropping img{cursor:grab}
 #fabAdd{display:none}
@@ -475,7 +497,7 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
 </style>
 </head>
 <body>
-<svg id="phsprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="ph-upload-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></symbol><symbol id="ph-text-t" viewBox="0 0 256 256"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></symbol><symbol id="ph-shuffle" viewBox="0 0 256 256"><path d="M237.66,178.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L212.69,192H200.94a72.12,72.12,0,0,1-58.59-30.15l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.1,56.1,0,0,0,200.94,176h11.75l-10.35-10.34a8,8,0,0,1,11.32-11.32ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.1,56.1,0,0,1,200.94,80h11.75L202.34,90.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L212.69,64H200.94a72.12,72.12,0,0,0-58.59,30.15l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"/></symbol><symbol id="ph-arrow-u-up-left" viewBox="0 0 256 256"><path d="M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z"/></symbol><symbol id="ph-arrow-u-up-right" viewBox="0 0 256 256"><path d="M170.34,130.34,204.69,96H88a48,48,0,0,0,0,96h88a8,8,0,0,1,0,16H88A64,64,0,0,1,88,80H204.69L170.34,45.66a8,8,0,0,1,11.32-11.32l48,48a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32-11.32Z"/></symbol><symbol id="ph-squares-four" viewBox="0 0 256 256"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/></symbol><symbol id="ph-moon" viewBox="0 0 256 256"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol><symbol id="ph-download-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></symbol><symbol id="ph-images" viewBox="0 0 256 256"><path d="M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,56H216v62.75l-10.07-10.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L72,109.37ZM184,200H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V132l36-36,49.66,49.66a8,8,0,0,0,11.31,0L194.63,120,216,141.38V168ZM160,84a12,12,0,1,1,12,12A12,12,0,0,1,160,84Z"/></symbol><symbol id="ph-sliders-horizontal" viewBox="0 0 256 256"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/></symbol><symbol id="ph-caret-up" viewBox="0 0 256 256"><path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/></symbol></svg>
+<svg id="phsprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="ph-upload-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></symbol><symbol id="ph-text-t" viewBox="0 0 256 256"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></symbol><symbol id="ph-shuffle" viewBox="0 0 256 256"><path d="M237.66,178.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L212.69,192H200.94a72.12,72.12,0,0,1-58.59-30.15l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.1,56.1,0,0,0,200.94,176h11.75l-10.35-10.34a8,8,0,0,1,11.32-11.32ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.1,56.1,0,0,1,200.94,80h11.75L202.34,90.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L212.69,64H200.94a72.12,72.12,0,0,0-58.59,30.15l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"/></symbol><symbol id="ph-arrow-u-up-left" viewBox="0 0 256 256"><path d="M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z"/></symbol><symbol id="ph-arrow-u-up-right" viewBox="0 0 256 256"><path d="M170.34,130.34,204.69,96H88a48,48,0,0,0,0,96h88a8,8,0,0,1,0,16H88A64,64,0,0,1,88,80H204.69L170.34,45.66a8,8,0,0,1,11.32-11.32l48,48a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32-11.32Z"/></symbol><symbol id="ph-squares-four" viewBox="0 0 256 256"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/></symbol><symbol id="ph-moon" viewBox="0 0 256 256"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol><symbol id="ph-download-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></symbol><symbol id="ph-images" viewBox="0 0 256 256"><path d="M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,56H216v62.75l-10.07-10.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L72,109.37ZM184,200H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V132l36-36,49.66,49.66a8,8,0,0,0,11.31,0L194.63,120,216,141.38V168ZM160,84a12,12,0,1,1,12,12A12,12,0,0,1,160,84Z"/></symbol><symbol id="ph-sliders-horizontal" viewBox="0 0 256 256"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/></symbol><symbol id="ph-caret-up" viewBox="0 0 256 256"><path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/></symbol><symbol id="ph-arrows-out-simple" viewBox="0 0 256 256"><path d="M216,48V96a8,8,0,0,1-16,0V67.31l-50.34,50.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM106.34,138.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l50.35-50.34a8,8,0,0,0-11.32-11.32Z"/></symbol><symbol id="ph-arrow-clockwise" viewBox="0 0 256 256"><path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/></symbol></svg>
 <header class="topbar">
   <div class="brand"><img class="brand-mark" src="mark.png" alt=""><b>Gia</b><span>vision boards</span></div>
   <button class="tb-btn" id="btnImport" title="Importar imágenes (o pegá con ⌘V)">
@@ -545,7 +567,7 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.8</div>
+  <div class="foot">v1.9</div>
 </div>
 
 <div id="ctxMenu">
@@ -794,7 +816,23 @@ function layout(){
   board.style.setProperty("--inv", (1/scaleK).toFixed(4));
 }
 
-function render(){ renderBoard(); renderPanel(); }
+let newIds = [];
+function render(){
+  renderBoard();
+  renderPanel();
+  if(newIds.length){
+    const ids = newIds.slice(); newIds = [];
+    ids.forEach((id, i) => {
+      const el = els.get(id);
+      if(!el) return;
+      el.classList.remove("drop-in");
+      const paper = el.querySelector(".paper");
+      if(paper) paper.style.animationDelay = (i * 90) + "ms";
+      el.classList.add("drop-in");
+      setTimeout(() => { el.classList.remove("drop-in"); if(paper) paper.style.animationDelay = ""; }, 760 + i * 90);
+    });
+  }
+}
 
 function renderBoard(){
   const f = fmt();
@@ -847,8 +885,12 @@ function buildEl(it){
   el.appendChild(t1); el.appendChild(t2);
 
   const ring = document.createElement("div"); ring.className = "sel-ring"; el.appendChild(ring);
-  const hBR = document.createElement("div"); hBR.className = "handle br"; hBR.dataset.h = "br"; el.appendChild(hBR);
-  const hROT = document.createElement("div"); hROT.className = "handle rot"; hROT.dataset.h = "rot"; el.appendChild(hROT);
+  const hBR = document.createElement("div"); hBR.className = "handle br"; hBR.dataset.h = "br";
+  hBR.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-arrows-out-simple"/></svg>';
+  el.appendChild(hBR);
+  const hROT = document.createElement("div"); hROT.className = "handle rot"; hROT.dataset.h = "rot";
+  hROT.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-arrow-clockwise"/></svg>';
+  el.appendChild(hROT);
   return el;
 }
 
@@ -1077,7 +1119,8 @@ function panelImage(it){
     '<p class="hint">Alt al arrastrar la esquina cambia ancho y alto por separado.</p></div>' +
   '<div class="sect"><h4>Capas</h4><div class="mini">' +
     '<button data-act="back-all">Al fondo</button><button data-act="back">Atrás</button></div>' +
-    '<div class="mini" style="margin-top:6px"><button data-act="front">Adelante</button><button data-act="front-all">Al frente</button></div></div>' +
+    '<div class="mini" style="margin-top:6px"><button data-act="front">Adelante</button><button data-act="front-all">Al frente</button></div>' +
+    (MOB() ? '' : '<p class="hint">Rueda del mouse sobre la foto: sube o baja de capa.</p>') + '</div>' +
   '<div class="sect"><div class="mini">' +
     '<button data-act="dup">Duplicar</button><button data-act="del" class="danger">Borrar</button></div></div>';
 }
@@ -1159,13 +1202,29 @@ board.addEventListener("dblclick", e => {
   toast("Arrastrá la foto para recortar. Esc para salir");
 });
 
+let lastLayerWheel = 0;
 board.addEventListener("wheel", e => {
-  if(!cropId) return;
-  const it = byId(cropId);
-  if(!it || it.type !== "image") return;
+  if(cropId){
+    const it = byId(cropId);
+    if(!it || it.type !== "image") return;
+    e.preventDefault();
+    it.zoom = clamp(it.zoom * (e.deltaY > 0 ? 0.96 : 1.04), 1, 3);
+    renderBoard();
+    return;
+  }
+  const it = sel();
+  if(!it) return;
+  const overItem = e.target.closest && e.target.closest(".item");
+  if(!overItem || overItem.dataset.id !== it.id) return;
   e.preventDefault();
-  it.zoom = clamp(it.zoom * (e.deltaY > 0 ? 0.96 : 1.04), 1, 3);
-  renderBoard();
+  const now = Date.now();
+  if(now - lastLayerWheel < 85) return;
+  lastLayerWheel = now;
+  layer(it, e.deltaY > 0 ? "down" : "up");
+  render(); save();
+  const sorted = doc.items.slice().sort((a,b) => a.z - b.z);
+  const pos = sorted.indexOf(byId(it.id)) + 1;
+  toast("Capa " + pos + " de " + sorted.length);
 }, { passive:false });
 
 function startDrag(e, it, mode){
@@ -1635,7 +1694,8 @@ function randomize(){
     if(it.type === "image"){
       const rec = IMG.get(it.src);
       const asp = (rec && rec.ready) ? rec.img.naturalWidth/rec.img.naturalHeight : (it.w*f.w)/(it.h*f.h);
-      const fill = 0.70 + Math.random()*0.30;
+      const hero = Math.random() < 0.18;
+      const fill = hero ? (1.02 + Math.random()*0.28) : (0.42 + Math.random()*0.52);
       let w = cellW*fill*(1 - doc.chaos*0.05);
       let h = w*(f.w/f.h)/asp;
       const maxH = cellH*(0.92 + doc.chaos*0.3);
@@ -1789,7 +1849,8 @@ async function addFiles(files){
     try{
       const dataUrl = await fileToDataUrl(file);
       const img = await loadImgEl(dataUrl);
-      addImageItem(dataUrl, img.naturalWidth, img.naturalHeight);
+      const it = addImageItem(dataUrl, img.naturalWidth, img.naturalHeight);
+      newIds.push(it.id);
       added++;
     }catch(e){}
   }
@@ -1806,7 +1867,8 @@ async function addUrls(urls){
       try { dataUrl = await fetchAsDataUrl(u); }
       catch(e){ dataUrl = await fetchAsDataUrl(prox(u)); }
       const img = await loadImgEl(dataUrl);
-      addImageItem(dataUrl, img.naturalWidth, img.naturalHeight);
+      const it = addImageItem(dataUrl, img.naturalWidth, img.naturalHeight);
+      newIds.push(it.id);
       added++;
     }catch(e){}
   }
@@ -2113,7 +2175,7 @@ document.addEventListener("pointerdown", e => {
 }, true);
 fileInput.addEventListener("change", () => { addFiles(fileInput.files); fileInput.value = ""; });
 jsonInput.addEventListener("change", () => { if(jsonInput.files[0]) openJSON(jsonInput.files[0]); jsonInput.value = ""; });
-document.getElementById("btnText").addEventListener("click", () => { pushUndo(); const it = addTextItem(); selId = it.id; cropId = null; render(); save(); });
+document.getElementById("btnText").addEventListener("click", () => { pushUndo(); const it = addTextItem(); newIds.push(it.id); selId = it.id; cropId = null; render(); save(); });
 document.getElementById("btnRandom").addEventListener("click", randomize);
 document.getElementById("btnUndo").addEventListener("click", undo);
 document.getElementById("btnRedo").addEventListener("click", redo);
@@ -2191,7 +2253,7 @@ ctxMenu.addEventListener("click", async e => {
   ctxMenu.classList.remove("open");
   const a = b.dataset.ctx;
   if(a === "file") fileInput.click();
-  else if(a === "text"){ pushUndo(); const it = addTextItem(); selId = it.id; render(); save(); }
+  else if(a === "text"){ pushUndo(); const it = addTextItem(); newIds.push(it.id); selId = it.id; render(); save(); }
   else if(a === "random") randomize();
   else if(a === "url"){
     const u = window.prompt("Pegá el link de la imagen");
