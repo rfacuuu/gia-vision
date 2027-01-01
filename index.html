@@ -817,7 +817,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.63</div>
+  <div class="foot">v1.64</div>
 </div>
 
 <div id="ctxMenu">
@@ -1174,15 +1174,14 @@ function thumbURL(i){
   const c = thumbCache.get(i);
   if(c && c.sig === sig) return c.url;
   const imgs = doc.items.filter(it => (it.page || 0) === i && it.type === "image" && !it.hidden && it.src);
-  const missing = imgs.some(it => { const rec = getImage(it.src); return rec && !rec.ready && !rec.failed; });
-  if(missing) return c ? c.url : null;
+  imgs.forEach(it => getImage(it.src));
   const prev = doc.active;
   let url = null;
   try {
     doc.active = i;
     const cv = renderCanvas(Math.min(0.7, 300 / fmt().w));
     url = cv.toDataURL("image/jpeg", 0.84);
-  } catch(e){ url = null; }
+  } catch(e){ url = null; window.__lastThumbErr = String(e && (e.name + ": " + e.message)); }
   doc.active = prev;
   if(url) thumbCache.set(i, { sig: sig, url: url }); else thumbCache.delete(i);
   return url;
@@ -3283,7 +3282,9 @@ const btnLayers = document.getElementById("btnLayers");
   if(b) b.addEventListener("click", () => openGroup(k, b));
 });
 
-window.__gia = { renderCanvas, buildPDFMulti, doc: () => doc, randomize, render, exportPDF, prefs: () => prefs, sheetCfg, sheetPages, applySheet, setMode };
+window.__gia = { renderCanvas, buildPDFMulti, doc: () => doc, randomize, render, exportPDF, prefs: () => prefs, sheetCfg, sheetPages, applySheet, setMode,
+  dbgImgs: () => doc.items.filter(it => it.type === "image").map(it => ({ page: it.page || 0, len: (it.src || "").length, head: (it.src || "").slice(0, 26), rec: (() => { const r = IMG.get(it.src); return r ? (r.ready ? "ready" : (r.failed ? "failed" : "loading")) : "no-rec"; })() })),
+  dbgThumb: (i) => thumbURL(i) };
 
 })();
 </script>
