@@ -544,6 +544,47 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
   #ctxMenu button{padding:12px 10px;font-size:13.5px}
   #ctxMenu [data-ctx="paste"]{display:none}
 }
+
+/* ---------- barra superior centrada + ajustes abajo ---------- */
+.topbar{justify-content:center}
+.topbar .spacer{display:none}
+#stage{inset:56px 0 var(--panel-h,52px) 0}
+@media (min-width:821px){ #stage{padding-right:0} }
+#panel{
+  position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;z-index:55;
+  border:0;border-top:1px solid rgba(26,25,23,.09);border-radius:16px 16px 0 0;
+  background:rgba(252,250,246,.965);
+  backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
+  box-shadow:0 -10px 30px rgba(26,25,23,.10);
+  padding:0;max-height:none;overflow:visible;
+  transform:translateY(calc(100% - 46px));
+  transition:transform .26s cubic-bezier(.3,.9,.3,1);
+}
+body.dark #panel{background:rgba(24,23,22,.97)}
+#panel.open{transform:translateY(0)}
+.p-toggle{
+  display:flex;align-items:center;justify-content:center;gap:8px;height:46px;
+  font-size:12px;font-weight:500;color:#4A453E;cursor:pointer;user-select:none;
+  position:relative;background:none;box-shadow:none;border-radius:0;padding-top:8px;
+}
+.p-toggle::before{
+  content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  width:34px;height:4px;border-radius:2px;background:rgba(26,25,23,.16);
+}
+body.dark .p-toggle{background:none;color:#CFC9BF}
+body.dark .p-toggle::before{background:rgba(255,255,255,.2)}
+.p-toggle span{font-size:11px;color:var(--faint);transition:transform .22s}
+#panel.open .p-toggle span{transform:rotate(180deg)}
+#panel .p-body{display:flex;align-items:flex-start;gap:0;padding:2px 2px 12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+#panel .p-body::-webkit-scrollbar{height:8px}
+#panel .p-body::-webkit-scrollbar-thumb{background:rgba(26,25,23,.14);border-radius:4px}
+#panel .p-body > .p-head{flex:0 0 auto;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;padding:4px 16px 0 18px;min-width:104px}
+#panel .p-body > .sect{flex:0 0 auto;min-width:152px;max-width:230px;border-top:0;border-left:1px solid var(--line);padding:2px 16px 4px}
+#panel .p-body > .sect:first-child{border-left:0}
+#panel .p-body .sect h4{margin:0 0 6px;font-size:10px;color:#6C665D}
+body.dark #panel .p-body .sect h4{color:#A29B91}
+#panel .p-body .hint{display:none}
+#toast{bottom:calc(var(--panel-h,52px) + 16px)}
 </style>
 </head>
 <body>
@@ -617,7 +658,7 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.18</div>
+  <div class="foot">v1.19</div>
 </div>
 
 <div id="ctxMenu">
@@ -1076,13 +1117,23 @@ function setMode(m){
 function pct(v){ return Math.round(v*100) + "%"; }
 
 let urlDraft = "";
+function syncPanelSpace(){
+  const open = panel.classList.contains("open");
+  const mnav = document.getElementById("mnav");
+  const mh = (mnav && getComputedStyle(mnav).display !== "none") ? mnav.offsetHeight : 0;
+  const h = open ? panel.offsetHeight : 46;
+  document.documentElement.style.setProperty("--panel-h", Math.round(h + mh) + "px");
+  if(typeof renderBoard === "function") renderBoard();
+}
+
 function renderPanel(){
   const prevUrl = document.getElementById("urlAdd"); if(prevUrl) urlDraft = prevUrl.value;
   const it = sel();
   const body = !it ? panelGlobal() : (it.type === "image" ? panelImage(it) : panelText(it));
   const tLabel = it ? (it.type === "image" ? "Foto" : "Frase") : "Ajustes";
   const mb = document.getElementById("mPanel"); if(mb) mb.classList.toggle("on", !!it);
-  panel.innerHTML = '<div class="p-toggle">' + tLabel + ' <span><svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-caret-up"/></svg></span></div>' + body;
+  panel.innerHTML = '<div class="p-toggle">' + tLabel + ' <span><svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-caret-up"/></svg></span></div><div class="p-body">' + body + '</div>';
+  syncPanelSpace();
   const newUrl = document.getElementById("urlAdd"); if(newUrl && urlDraft) newUrl.value = urlDraft;
 }
 
@@ -1628,7 +1679,7 @@ panel.addEventListener("input", e => {
 });
 
 panel.addEventListener("click", e => {
-  if(e.target.closest(".p-toggle")){ panel.classList.toggle("open"); document.body.classList.toggle("popen", panel.classList.contains("open")); return; }
+  if(e.target.closest(".p-toggle")){ panel.classList.toggle("open"); document.body.classList.toggle("popen", panel.classList.contains("open")); syncPanelSpace(); return; }
   const t = e.target.closest("button, .x");
   if(!t) return;
   const d = t.dataset;
@@ -2642,6 +2693,7 @@ async function demo(){
 if(/[?&]fresh/.test(location.search)){ try{ localStorage.clear(); }catch(e){} }
 load();
 render();
+syncPanelSpace();
 if(/[?&]demo/.test(location.search) && !doc.items.length) demo();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { clampAll(); render(); });
 window.__gia = { renderCanvas, buildPDFMulti, doc: () => doc, randomize, render, exportPDF, prefs: () => prefs, sheetCfg, sheetPages, applySheet, setMode };
