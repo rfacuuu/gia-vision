@@ -720,7 +720,7 @@ body.dark #panel .p-body .sect h4{color:#A29B91}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.50</div>
+  <div class="foot">v1.51</div>
 </div>
 
 <div id="ctxMenu">
@@ -1204,7 +1204,7 @@ let panelGroup = null;
 const P_GROUPS = {
   modo:   ["Modo","Formato","Mesa","Hoja","Sombra en todo","Sombra"],
   hoja:   ["Páginas al imprimir","Tamaño","Espaciado"],
-  estilo: ["Tipografía","Papel","Color de letra","Borde","Cinta","Recorte","Giro","Ancho"],
+  estilo: ["Recorte","Borde","Cinta","Sombra","Giro","Ancho","Alto","Capas","Fuera de la hoja","Texto","Tipografía","Papel","Color de letra","Tamaño","Alineación","Estilo"],
   capas:  ["Capas"]
 };
 const P_GLOBAL_GROUPS = { modo:1, hoja:1 };
@@ -1215,7 +1215,8 @@ function sectLabel(s){
 }
 function applyGroupFilter(){
   const body = panel.querySelector(".p-body"); if(!body) return 0;
-  const allowed = (panelGroup && P_GROUPS[panelGroup]) ? P_GROUPS[panelGroup] : null;
+  const allowed = (panelGroup === "estilo" || panelGroup === "capas") ? null
+    : (panelGroup && P_GROUPS[panelGroup]) ? P_GROUPS[panelGroup] : null;
   let n = 0;
   Array.prototype.forEach.call(body.children, s => {
     if(!s.classList || !s.classList.contains("sect")) return;
