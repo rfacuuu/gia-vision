@@ -817,7 +817,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.62</div>
+  <div class="foot">v1.63</div>
 </div>
 
 <div id="ctxMenu">
@@ -1101,11 +1101,26 @@ function layout(){
   board.style.setProperty("--inv", (1/scaleK).toFixed(4));
 }
 
-function sheetRowScroll(){
-  const r = activeCell.getBoundingClientRect(), st = stage.getBoundingClientRect();
-  const left = stage.scrollLeft + (r.left - st.left) - (st.width - r.width) / 2;
-  stage.scrollTo({ left: Math.max(0, left), behavior:"smooth" });
+/* la hoja activa siempre al medio del lienzo */
+function reduceMotion(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+function centerActiveX(smooth){
+  if(!activeCell || !stage) return;
+  const st = stage.getBoundingClientRect(), r = activeCell.getBoundingClientRect();
+  if(!st.width) return;
+  const max = Math.max(0, stage.scrollWidth - stage.clientWidth);
+  let x = stage.scrollLeft + (r.left + r.width / 2) - (st.left + st.width / 2);
+  x = Math.max(0, Math.min(max, x));
+  if(Math.abs(x - stage.scrollLeft) < 1) return;
+  if(smooth && !reduceMotion()){
+    stage.scrollTo({ left: x, behavior: "smooth" });
+  } else {
+    const prev = stage.style.scrollBehavior;
+    stage.style.scrollBehavior = "auto";
+    stage.scrollLeft = x;
+    stage.style.scrollBehavior = prev;
+  }
 }
+function sheetRowScroll(){ centerActiveX(true); }
 function goSheet(i){
   const t = clamp(i, 0, sheetCount() - 1);
   if(t === doc.active) return;
@@ -1141,6 +1156,7 @@ function delSheet(i){
   toast("Hoja " + (i + 1) + " borrada");
 }
 const thumbCache = new Map();
+let centerSig = "";
 function pageSig(i){
   const f = fmt();
   const parts = [f.w, f.h, doc.bg, doc.dots ? 1 : 0, doc.format];
@@ -1216,6 +1232,24 @@ function renderSheets(){
   cell.appendChild(b); cell.appendChild(lb);
   sheetRow.appendChild(cell);
   activeLbl.textContent = n > 1 ? ("Hoja " + (doc.active + 1) + " de " + n) : "Hoja 1";
+
+  /* aire justo para que la primera y la última celda puedan llegar al centro */
+  const cells = [...sheetRow.children];
+  const kk = canvasK || 1;
+  if(cells.length && stage.clientWidth){
+    const firstW = cells[0].offsetWidth, lastW = cells[cells.length - 1].offsetWidth;
+    const padL = Math.max(70, (stage.clientWidth / kk - firstW) / 2);
+    const padR = Math.max(70, (stage.clientWidth / kk - lastW) / 2);
+    sheetRow.style.paddingLeft = Math.round(padL) + "px";
+    sheetRow.style.paddingRight = Math.round(padR) + "px";
+  }
+  const sig = [doc.active, n, Math.round(scaleK * 1000), Math.round(kk * 1000), stage.clientWidth].join("|");
+  if(sig !== centerSig){
+    const prev = centerSig.split("|");
+    const smooth = prev.length === 5 && (prev[0] !== String(doc.active) || prev[1] !== String(n));
+    centerSig = sig;
+    requestAnimationFrame(() => centerActiveX(smooth));
+  }
 }
 
 let newIds = [];
@@ -1445,6 +1479,9 @@ function shiftCanvas(panelH){
   const want = panelH > 0 ? (stageH - panelH - 14) / 2 : stageH / 2;
   const dy = want - cellCenter;
   sheetRow.style.transform = "translateY(" + dy.toFixed(1) + "px) scale(" + k.toFixed(4) + ")";
+  centerActiveX(false);
+  clearTimeout(shiftCanvas._t);
+  shiftCanvas._t = setTimeout(() => centerActiveX(false), reduceMotion() ? 0 : 360);
 }
 
 let panelGroup = null;
