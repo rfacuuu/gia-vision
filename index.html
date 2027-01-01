@@ -617,7 +617,7 @@ body.dark #fabAdd{background:#EDEAE4;color:#141312}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.13</div>
+  <div class="foot">v1.15</div>
 </div>
 
 <div id="ctxMenu">
@@ -1827,15 +1827,15 @@ function structHero(imgs, texts, f, rotMax){
   const arr = giaShuffle(imgs);
   if(!arr.length) return;
   const hero = arr[0], rest = arr.slice(1);
-  giaImgArea(hero, 0.30 + Math.random()*0.08);
+  giaImgArea(hero, 0.34 + Math.random()*0.08);
   hero.x = 0.5 + (Math.random()*2-1)*0.04;
   hero.y = 0.5 + (Math.random()*2-1)*0.04;
   hero.rot = (Math.random()*2-1)*2.2;
-  const ring = rest.slice(0, 9), tail = rest.slice(9);
+  const ring = rest.slice(0, 8), tail = rest.slice(8);
   ring.forEach((it, i) => {
     const a = (i/Math.max(1,ring.length))*Math.PI*2 + Math.random()*0.45;
-    const rx = 0.33 + Math.random()*0.10, ry = 0.34 + Math.random()*0.09;
-    giaImgArea(it, 0.055 + Math.random()*0.045);
+    const rx = 0.35 + Math.random()*0.08, ry = 0.36 + Math.random()*0.07;
+    giaImgArea(it, 0.045 + Math.random()*0.030);
     it.x = 0.5 + Math.cos(a)*rx;
     it.y = 0.5 + Math.sin(a)*ry;
     it.rot = (Math.random()*2-1)*rotMax;
@@ -1870,13 +1870,23 @@ function structDenso(imgs, texts, f, rotMax){
 function structDiagonal(imgs, texts, f, rotMax){
   const arr = giaShuffle(imgs);
   const n = arr.length;
-  arr.forEach((it, i) => {
-    const t = n > 1 ? i/(n-1) : 0.5;
-    giaImgArea(it, 0.24 - t*0.17);
-    const perp = (Math.random()*2-1)*0.10;
+  const dn = Math.min(n, Math.max(3, Math.round(n*0.55)));
+  const diag = arr.slice(0, dn), fill = arr.slice(dn);
+  diag.forEach((it, i) => {
+    const t = dn > 1 ? i/(dn-1) : 0.5;
+    giaImgArea(it, 0.26 - t*0.19);
+    const perp = (Math.random()*2-1)*0.09;
     it.x = 0.18 + t*0.64 + perp*0.55;
     it.y = 0.82 - t*0.64 + perp*0.45;
     it.rot = (i%2 ? 1 : -1) * (1.8 + Math.random()*rotMax);
+  });
+  const corners = [[0.15,0.17],[0.85,0.83],[0.20,0.34],[0.80,0.66],[0.14,0.62],[0.86,0.38]];
+  fill.forEach((it, i) => {
+    const c = corners[i % corners.length];
+    giaImgArea(it, 0.085 + Math.random()*0.055);
+    it.x = c[0] + (Math.random()*2-1)*0.045;
+    it.y = c[1] + (Math.random()*2-1)*0.045;
+    it.rot = (Math.random()*2-1)*rotMax;
   });
   giaZ(arr);
   giaTexts(texts, arr, 2);
@@ -1889,19 +1899,13 @@ function structMosaico(imgs, texts, f, rotMax){
   const rows = Math.max(2, Math.ceil(n/cols));
   const cw = 1/cols, ch = 1/rows;
   const cellA = cw*ch;
-  const hero = (n >= 6 && cols >= 3 && rows >= 3) ? arr[0] : null;
   arr.forEach((it, i) => {
     const c = i%cols, r = Math.floor(i/cols);
-    if(it === hero){
-      giaImgArea(it, cellA*4*1.08);
-      it.x = cw; it.y = ch;
-      it.rot = (Math.random()*2-1)*1.2;
-    } else {
-      giaImgArea(it, cellA*(1.06 + Math.random()*0.16));
-      it.x = (c+0.5)*cw + (Math.random()*2-1)*cw*0.03;
-      it.y = (r+0.5)*ch + (Math.random()*2-1)*ch*0.03;
-      it.rot = (Math.random()*2-1)*1.5;
-    }
+    const big = i < Math.min(2, Math.ceil(n*0.18));
+    giaImgArea(it, cellA*(big ? (1.9 + Math.random()*0.4) : (1.04 + Math.random()*0.14)));
+    it.x = (c+0.5)*cw + (Math.random()*2-1)*cw*0.03;
+    it.y = (r+0.5)*ch + (Math.random()*2-1)*ch*0.03;
+    it.rot = (Math.random()*2-1)*1.6;
   });
   giaZ(arr);
   giaTexts(texts, arr, 2);
