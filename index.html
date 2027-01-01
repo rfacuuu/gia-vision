@@ -741,7 +741,7 @@ body.dark #radial .r-panel .rp-btn{background:rgba(255,255,255,.09);color:#EDE9E
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.21</div>
+  <div class="foot">v1.22</div>
 </div>
 
 <div id="ctxMenu">
@@ -2838,7 +2838,7 @@ const R_RING = [
 ];
 function rPolar(r, deg){ const a = deg*Math.PI/180; return [R_C + Math.sin(a)*r, R_C - Math.cos(a)*r]; }
 R_ACTS.forEach((a, i) => {
-  const p = rPolar(102, -76 + i*38);
+  const p = rPolar(96, -74 + i*37);
   const b = document.createElement("button");
   b.className = "r-w"; b.dataset.act = a.k; b.dataset.d = i*28;
   b.title = a.label; b.setAttribute("aria-label", a.label);
@@ -2848,12 +2848,14 @@ R_ACTS.forEach((a, i) => {
   rArc.appendChild(b);
 });
 R_RING.forEach((a, i) => {
-  const p = rPolar(172, -80 + i*32);
+  const p = rPolar(186, -80 + i*32);
   const b = document.createElement("button");
   b.className = "r-sw"; b.dataset.ring = a.k; b.dataset.d = 60 + i*20;
   b.title = a.label; b.setAttribute("aria-label", a.label);
   b.style.cssText += "left:" + p[0] + "px;top:" + p[1] + "px;" + a.css;
   b.style.transitionDelay = (60 + i*20) + "ms";
+  if(a.k === "shadow") b.style.boxShadow = "0 0 0 3px rgba(26,25,23,.10),0 8px 18px rgba(26,25,23,.14)";
+  if(a.k === "flat") b.style.backgroundImage = "linear-gradient(135deg, transparent 46%, rgba(26,25,23,.35) 46%, rgba(26,25,23,.35) 54%, transparent 54%)";
   if(a.k === "dots") b.style.backgroundImage = "radial-gradient(rgba(60,45,30,.55) 1px, transparent 1.2px)", b.style.backgroundSize = "5px 5px";
   rRing.appendChild(b);
 });
