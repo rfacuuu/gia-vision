@@ -831,7 +831,7 @@ function render(){
       el.classList.add("drop-in");
       const done = () => { el.classList.remove("drop-in"); if(paper) paper.style.animationDelay = ""; };
       if(paper) paper.addEventListener("animationend", done, { once:true });
-      setTimeout(done, 1500 + i * 90);
+      setTimeout(done, 4000 + i * 90);
     });
   }
 }
