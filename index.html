@@ -644,8 +644,7 @@ body.dark .sheetLbl{color:#8A847A}
   box-shadow:0 2px 6px rgba(26,25,23,.07),0 14px 30px rgba(26,25,23,.10);overflow:hidden;
   transition:transform .18s ease,box-shadow .18s ease}
 .ghost:hover{transform:translateY(-3px);box-shadow:0 4px 10px rgba(26,25,23,.10),0 22px 42px rgba(26,25,23,.17)}
-.ghost i.m{position:absolute;background:rgba(26,25,23,.15);border-radius:1px;display:block}
-.ghost i.m.t{background:rgba(26,25,23,.26)}
+.ghost img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;border-radius:2px}
 .ghostX{position:absolute;top:-8px;right:-8px;width:21px;height:21px;border-radius:50%;border:1px solid rgba(26,25,23,.14);
   background:#fff;display:none;align-items:center;justify-content:center;font-size:13px;line-height:1;color:#7C766C;
   cursor:pointer;z-index:4;padding:0;font-family:inherit}
@@ -773,7 +772,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.56</div>
+  <div class="foot">v1.57</div>
 </div>
 
 <div id="ctxMenu">
@@ -1067,7 +1066,7 @@ function goSheet(i){
   requestAnimationFrame(sheetRowScroll);
 }
 function addSheet(){
-  pushUndo();
+  pushUndo(); thumbCache.clear();
   doc.sheetN = sheetCount() + 1;
   doc.active = doc.sheetN - 1;
   selId = null; cropId = null;
@@ -1078,7 +1077,7 @@ function addSheet(){
 function delSheet(i){
   const n = sheetCount();
   if(n <= 1) return;
-  pushUndo();
+  pushUndo(); thumbCache.clear();
   const target = i > 0 ? i - 1 : 0;
   doc.items.forEach(it => {
     const p = it.page || 0;
@@ -1093,6 +1092,34 @@ function delSheet(i){
   render(); save();
   toast("Hoja " + (i + 1) + " borrada");
 }
+const thumbCache = new Map();
+function pageSig(i){
+  const f = fmt();
+  const parts = [f.w, f.h, doc.bg, doc.dots ? 1 : 0, doc.format];
+  doc.items.forEach(it => {
+    if((it.page || 0) !== i) return;
+    parts.push(it.id, it.type, it.x.toFixed(3), it.y.toFixed(3), (it.w || 0).toFixed(3), (it.h || 0).toFixed(3),
+      (it.size || 0).toFixed(4), (it.rot || 0).toFixed(2), (it.zoom || 1).toFixed(3), (it.ox || 0).toFixed(3), (it.oy || 0).toFixed(3),
+      it.frame || "", it.font || "", it.paper || "", it.ink || "", (it.text || "").slice(0, 120),
+      it.tape ? 1 : 0, it.shadow === false ? 0 : 1, it.out ? 1 : 0, it.seed || 0);
+  });
+  return parts.join("|");
+}
+function thumbURL(i){
+  const sig = pageSig(i);
+  const c = thumbCache.get(i);
+  if(c && c.sig === sig) return c.url;
+  const prev = doc.active;
+  let url = null;
+  try {
+    doc.active = i;
+    const cv = renderCanvas(Math.min(0.7, 300 / fmt().w));
+    url = cv.toDataURL("image/jpeg", 0.84);
+  } catch(e){ url = null; }
+  doc.active = prev;
+  thumbCache.set(i, { sig: sig, url: url });
+  return url;
+}
 function ghostCell(i, gw, gh){
   const f = fmt();
   const cell = document.createElement("div");
@@ -1100,15 +1127,12 @@ function ghostCell(i, gw, gh){
   const g = document.createElement("div");
   g.className = "ghost";
   g.style.width = gw + "px"; g.style.height = gh + "px";
-  doc.items.filter(it => (it.page || 0) === i && !it.hidden).forEach(it => {
-    const gm = geom(it);
-    const m = document.createElement("i");
-    m.className = "m" + (it.type === "text" ? " t" : "");
-    const w = Math.max(3, gm.w / f.w * gw), h = Math.max(2, gm.h / f.h * gh);
-    m.style.cssText = "left:" + (it.x * gw - w / 2).toFixed(1) + "px;top:" + (it.y * gh - h / 2).toFixed(1) +
-      "px;width:" + w.toFixed(1) + "px;height:" + h.toFixed(1) + "px;transform:rotate(" + it.rot + "deg)";
-    g.appendChild(m);
-  });
+  const src = thumbURL(i);
+  if(src){
+    const im = document.createElement("img");
+    im.src = src; im.alt = "Hoja " + (i + 1); im.draggable = false;
+    g.appendChild(im);
+  }
   g.addEventListener("click", () => goSheet(i));
   const x = document.createElement("button");
   x.className = "ghostX"; x.type = "button"; x.textContent = "×"; x.title = "Borrar hoja " + (i + 1);
