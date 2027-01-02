@@ -723,6 +723,11 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
 @media (hover:none){
   #tip{display:none !important}
 }
+
+/* durante un gesto: fuera la capa de ruido (mix-blend-mode) y las sombras con
+   filtro, que son lo que re-rasteriza todo el tablero en cada frame en el celular */
+body.dragging #board::after{opacity:0}
+body.dragging #board .item{filter:none}
 </style>
 </head>
 <body>
@@ -867,7 +872,7 @@ body.dark .addSheet{border-color:rgba(255,255,255,.18);color:#8A847A}
     <button class="go" id="introStart">Empezar</button>
     <button class="ghost" id="introOpen">Abrir un proyecto</button>
   </div>
-  <div class="foot">v1.73</div>
+  <div class="foot">v1.74</div>
 </div>
 
 <div id="ctxMenu">
@@ -1280,8 +1285,12 @@ function ghostCell(i, gw, gh){
   cell.appendChild(lb);
   return cell;
 }
+let sheetsSig = "";
 function renderSheets(){
   const f = fmt(), n = sheetCount();
+  const rowSig = [n, doc.active, doc.z, Math.round(scaleK * 1000), Math.round(f.w), Math.round(f.h), stage.clientWidth].join("|");
+  if(rowSig === sheetsSig){ syncAddCell(); return; }
+  sheetsSig = rowSig;
   const keepX = stage.scrollLeft;
   const k = window.innerWidth < 820 ? 0.34 : 0.5;
   const gw = Math.round(f.w * scaleK * k), gh = Math.round(f.h * scaleK * k);
@@ -1478,6 +1487,24 @@ function updateEl(el, it){
     t.style.left = cfg[i].x + "px"; t.style.top = cfg[i].y + "px";
     t.style.transform = "rotate(" + cfg[i].rot + "deg)";
     t.style.borderRadius = "1px";
+  });
+}
+
+/* durante un gesto se repinta sólo la pieza que se mueve.
+   Antes cada pointermove re-renderizaba el tablero entero (los 8 items + la fila de
+   hojas reconstruida + miniaturas en canvas): en el celular eso congela y parpadea. */
+let _paintIt = null;
+function paintItem(it){
+  if(!it) return;
+  _paintIt = it;
+  if(paintItem._q) return;
+  paintItem._q = true;
+  requestAnimationFrame(() => {
+    paintItem._q = false;
+    const cur = _paintIt; _paintIt = null;
+    if(!cur) return;
+    const el = els.get(cur.id);
+    if(el) updateEl(el, cur);
   });
 }
 
@@ -1872,7 +1899,7 @@ function startDrag(e, it, mode){
   const base = { x:it.x, y:it.y, w:it.w, h:it.h, rot:it.rot, size:it.size, zoom:it.zoom, ox:it.ox, oy:it.oy };
   const snap0 = snapshot();
   let pushed = false;
-  const ensure = () => { if(pushed) return; undoStack.push(snap0); if(undoStack.length > 24) undoStack.shift(); redoStack.length = 0; pushed = true; };
+  const ensure = () => { if(pushed) return; undoStack.push(snap0); if(undoStack.length > 24) undoStack.shift(); redoStack.length = 0; pushed = true; document.body.classList.add("dragging"); };
 
   const onMove = ev => {
     if(multi) return;
@@ -1910,11 +1937,13 @@ function startDrag(e, it, mode){
       it.ox = clamp(base.ox + lx/(g0.w*it.zoom), -1, 1);
       it.oy = clamp(base.oy + ly/(g0.h*it.zoom), -1, 1);
     }
-    renderBoard();
+    paintItem(it);
   };
   const onUp = () => {
     document.removeEventListener("pointermove", onMove);
     document.removeEventListener("pointerup", onUp);
+    document.removeEventListener("pointercancel", onUp);
+    document.body.classList.remove("dragging");
     if(!pushed) return;
     const wasOut = !!it.out;
     it.out = isOff(it);
@@ -1924,6 +1953,7 @@ function startDrag(e, it, mode){
   };
   document.addEventListener("pointermove", onMove);
   document.addEventListener("pointerup", onUp);
+  document.addEventListener("pointercancel", onUp);
 }
 
 /* el input de link no debe perder el foco cuando el panel se re-renderiza */
@@ -2053,6 +2083,7 @@ document.addEventListener("pointerdown", e => {
     pinch = { id: it.id, ids: t.ids, snap: snapshot(),
       base: { x:it.x, y:it.y, w:it.w, h:it.h, size:it.size, rot:it.rot, zoom:it.zoom, ox:it.ox, oy:it.oy },
       d0: g2.d, a0: g2.ang, cx0: g2.cx, cy0: g2.cy, crop: cropId === it.id && it.type === "image" };
+    document.body.classList.add("dragging");
     render();
   }
 }, true);
@@ -2081,7 +2112,7 @@ document.addEventListener("pointermove", e => {
     it.x = clamp(b.x + (g2.cx - pinch.cx0)/f.w, -0.2, 1.2);
     it.y = clamp(b.y + (g2.cy - pinch.cy0)/f.h, -0.2, 1.2);
   }
-  renderBoard();
+  paintItem(it);
 }, true);
 
 function endPinch(e){
@@ -2090,6 +2121,7 @@ function endPinch(e){
   if(touches.size >= 2) return;
   undoStack.push(pinch.snap); if(undoStack.length > 24) undoStack.shift(); redoStack.length = 0;
   pinch = null;
+  document.body.classList.remove("dragging");
   setTimeout(() => { multi = false; }, 60);
   clampAll(); save(); render();
 }
